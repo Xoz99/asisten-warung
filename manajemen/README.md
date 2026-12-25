@@ -5,7 +5,7 @@ Keuangan (Midtrans + catatan manual), Notifikasi, Pengaturan (tim & akun demo), 
 (data kepegawaian, kehadiran harian, cuti & izin dengan persetujuan, payroll bulanan, struktur organisasi), dan Artifact
 (gudang SOP/dokumen/aset/video/catatan per folder, dengan riwayat versi & sampah), dan Sales Lapangan (bank keberatan
 pelanggan + log kunjungan sales + insight). AI Chat: menyusul.
-Arah desain: `DESIGN.md` (neo-brutalism); filter anti-slop: `.claude/skills/antislop*` di root repo. **Sengaja terpisah** dari
+Arah desain: `DESIGN.md` (gelap monokrom); filter anti-slop: `.claude/skills/antislop*` di root repo. **Sengaja terpisah** dari
 aplikasi produknya: proses pm2, port, dan domain sendiri. Aplikasi Warung Pintar nggak punya halaman/API admin sama sekali.
 Manajemen baca/tulis langsung ke database produk.
 

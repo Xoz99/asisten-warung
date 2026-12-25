@@ -4,7 +4,7 @@ import { Gagal, Kosong, Memuat, useData } from '../komponen/Ui.jsx';
 import { NAMA_AKSI, ringkasDetail } from './Admin.jsx';
 
 // Dashboard: satu layar buat mutusin "apa yang perlu diurus hari ini". Titik fokusnya pemasukan bulan ini; di
-// bawahnya yang butuh tindakan (trial habis, tagihan belum dibayar), baru konteks (arus kas, pipeline, aktivitas).
+// bawahnya arus kas & pipeline, terus yang butuh tindakan (trial habis, tagihan belum dibayar), baru aktivitas.
 const NAMA_TAHAP_CRM = { awareness: 'Awareness', trial: 'Trial 7 hari', konversi: 'Konversi', repeat_order: 'Repeat order', stuck: 'Stuck' };
 
 export default function Dashboard({ api }) {
@@ -18,25 +18,25 @@ export default function Dashboard({ api }) {
   const t = d.warung.tahap;
   const pipelineTerbuka = d.crm.reduce((a, c) => a + c.nilai, 0);
   const leadTerbuka = d.crm.reduce((a, c) => a + c.n, 0);
-  const maksCrm = Math.max(1, ...d.crm.map((c) => c.n));
+  // Bulan lalu udah sebulan penuh, bulan ini belum tentu: ditulis jelas di sebelah persennya biar nggak salah baca.
+  const kasLalu = d.kas[d.kas.findIndex((k) => k.bulan === bulanIni) - 1];
+  const ubah = kasLalu?.masuk > 0 ? Math.round(((kasIni.masuk - kasLalu.masuk) / kasLalu.masuk) * 100) : null;
 
   return (
     <>
-      <h1 className="sr-only">Dashboard</h1>
+      <h1 className="db-judul">Dashboard</h1>
 
       <section className="adm-dashboard-atas" aria-label="Ringkasan">
         <a href="#/keuangan" className="adm-kartu adm-stat fokus">
           <span className="adm-label">Pemasukan {bulanLabel(bulanIni)}</span>
           <span className="nilai p-num">{rupiah(kasIni.masuk)}</span>
-          <span className="adm-redup">
-            Keluar {rupiah(kasIni.keluar)} · saldo kas {rupiah(d.saldo)}
-          </span>
+          <span className="adm-redup">Keluar {rupiah(kasIni.keluar)}</span>
         </a>
         <a href="#/leads/warung" className="adm-kartu adm-stat">
           <span className="adm-label">Warung berlangganan</span>
           <span className="nilai p-num">{t.langganan || 0}</span>
           <span className="adm-redup">
-            {t.trial || 0} lagi trial · {d.warung.baru30} daftar 30 hari terakhir
+            {t.trial || 0} lagi trial, {d.warung.baru30} daftar 30 hari terakhir
           </span>
         </a>
         <a href="#/keuangan/pembayaran" className="adm-kartu adm-stat">
@@ -55,16 +55,74 @@ export default function Dashboard({ api }) {
         <Gagal apa="data Warung Pintar" pesan="Database produk belum disambungin (WARUNG_PINTAR_DATABASE_URL di .env manajemen)." />
       )}
 
-      <div className="adm-kolom">
+      <div className="db-baris">
+        <section className="adm-kartu db-kas" aria-label="Uang masuk vs keluar, 6 bulan terakhir">
+          <div className="db-kas-atas">
+            <div>
+              <span className="adm-label">Saldo kas</span>
+              <div className="db-angka">
+                <span className="db-besar p-num">{rupiah(d.saldo)}</span>
+                {ubah !== null && (
+                  <span className={'db-ubah' + (ubah >= 0 ? ' naik' : '')}>
+                    Pemasukan{' '}
+                    <b>
+                      {ubah >= 0 ? 'naik' : 'turun'} {Math.abs(ubah)}%
+                    </b>{' '}
+                    dari {bulanLabel(kasLalu.bulan)} (sebulan penuh)
+                  </span>
+                )}
+              </div>
+            </div>
+            <a className="adm-link" href="#/keuangan" style={{ whiteSpace: 'nowrap' }}>
+              Detail keuangan
+            </a>
+          </div>
+          <GrafikKas kas={d.kas} />
+        </section>
+
         <section className="adm-kartu">
-          <div className="adm-kartu-kepala kuning">
+          <div className="adm-kartu-kepala">
+            <h2>Pipeline CRM per tahap</h2>
+            <a className="adm-link" href="#/leads/crm">
+              Buka CRM
+            </a>
+          </div>
+          {leadTerbuka === 0 ? (
+            <Kosong judul="Belum ada lead CRM" aksi={<a className="btn kecil utama" href="#/leads/crm">Tambah lead</a>}>
+              Lead CRM diisi manual sama tim (prospek perusahaan, nilai deal, tahapnya).
+            </Kosong>
+          ) : (
+            <>
+              <div className="db-porsi" aria-hidden="true">
+                {d.crm.map((c) => c.n > 0 && <i key={c.tahap} className={'tahap-' + c.tahap} style={{ flex: c.n }} />)}
+              </div>
+              <ul className="db-tahap">
+                {d.crm.map((c) => (
+                  <li key={c.tahap} className={'tahap-' + c.tahap}>
+                    <i aria-hidden="true" />
+                    <div>
+                      {NAMA_TAHAP_CRM[c.tahap]}
+                      <div className="adm-redup">{c.n} lead</div>
+                    </div>
+                    <span className="p-num">{rupiah(c.nilai)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      </div>
+
+      <div className="db-baris rata">
+        <section className="adm-kartu">
+          <div className="adm-kartu-kepala">
             <h2>Perlu ditindaklanjuti</h2>
           </div>
-          <h3 className="adm-label" style={{ fontSize: 12, margin: '0 0 6px' }}>
+          <h3 className="db-sub">
             Trial habis, belum bayar ({t.trial_habis || 0})
           </h3>
           {d.trialHabis.length === 0 ? (
-            <p className="adm-redup" style={{ marginTop: 0 }}>
+            <p className="adm-redup" style={{ margin: '0 0 16px' }}>
               Nggak ada warung yang trial-nya habis tanpa bayar.
             </p>
           ) : (
@@ -91,7 +149,7 @@ export default function Dashboard({ api }) {
               ))}
             </ul>
           )}
-          <h3 className="adm-label" style={{ fontSize: 12, margin: '16px 0 6px' }}>
+          <h3 className="db-sub">
             Tagihan belum dibayar ({d.tagihan.n})
           </h3>
           {d.menunggu.length === 0 ? (
@@ -120,48 +178,6 @@ export default function Dashboard({ api }) {
 
         <section className="adm-kartu">
           <div className="adm-kartu-kepala">
-            <h2>Pipeline CRM per tahap</h2>
-            <a className="adm-link" href="#/leads/crm">
-              Buka CRM
-            </a>
-          </div>
-          {leadTerbuka === 0 ? (
-            <Kosong judul="Belum ada lead CRM" aksi={<a className="btn kecil utama" href="#/leads/crm">Tambah lead</a>}>
-              Lead CRM diisi manual sama tim (prospek perusahaan, nilai deal, tahapnya).
-            </Kosong>
-          ) : (
-            <div className="adm-batang">
-              {d.crm.map((c) => (
-                <div key={c.tahap} className="adm-batang-baris">
-                  <span className="adm-label" style={{ fontSize: 12 }}>
-                    {NAMA_TAHAP_CRM[c.tahap]} · {c.n}
-                  </span>
-                  <span className="p-num" style={{ fontWeight: 700 }}>
-                    {rupiah(c.nilai)}
-                  </span>
-                  <div className="adm-batang-isi" aria-hidden="true">
-                    <span style={{ width: `${(c.n / maksCrm) * 100}%` }} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-
-      <section className="adm-kartu" style={{ marginTop: 22 }}>
-        <div className="adm-kartu-kepala">
-          <h2>Uang masuk vs keluar, 6 bulan terakhir</h2>
-          <a className="adm-link" href="#/keuangan">
-            Detail keuangan
-          </a>
-        </div>
-        <GrafikKas kas={d.kas} />
-      </section>
-
-      <div className="adm-kolom-3">
-        <section className="adm-kartu">
-          <div className="adm-kartu-kepala hitam">
             <h2>Sales bulan ini</h2>
           </div>
           {d.sales.length === 0 ? (
@@ -187,35 +203,35 @@ export default function Dashboard({ api }) {
             </ul>
           )}
         </section>
-
-        <section className="adm-kartu span-2">
-          <div className="adm-kartu-kepala">
-            <h2>Aktivitas tim terbaru</h2>
-            <a className="adm-link" href="#/pengaturan/tim">
-              Semua aktivitas
-            </a>
-          </div>
-          {d.log.length === 0 ? (
-            <p className="adm-redup" style={{ margin: 0 }}>
-              Belum ada aktivitas admin yang kecatat.
-            </p>
-          ) : (
-            <ul className="adm-daftar">
-              {d.log.map((l) => (
-                <li key={l.id}>
-                  <div>
-                    <b>{l.admin_nama || '(terminal)'}</b> {NAMA_AKSI[l.aksi] || l.aksi}
-                    <div className="adm-redup">{ringkasDetail(l.detail)}</div>
-                  </div>
-                  <span className="adm-redup" style={{ whiteSpace: 'nowrap' }}>
-                    {waktuRelatif(l.created_at)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
       </div>
+
+      <section className="adm-kartu">
+        <div className="adm-kartu-kepala">
+          <h2>Aktivitas tim terbaru</h2>
+          <a className="adm-link" href="#/pengaturan/tim">
+            Semua aktivitas
+          </a>
+        </div>
+        {d.log.length === 0 ? (
+          <p className="adm-redup" style={{ margin: 0 }}>
+            Belum ada aktivitas admin yang kecatat.
+          </p>
+        ) : (
+          <ul className="adm-daftar">
+            {d.log.map((l) => (
+              <li key={l.id}>
+                <div>
+                  <b>{l.admin_nama || '(terminal)'}</b> {NAMA_AKSI[l.aksi] || l.aksi}
+                  <div className="adm-redup">{ringkasDetail(l.detail)}</div>
+                </div>
+                <span className="adm-redup" style={{ whiteSpace: 'nowrap' }}>
+                  {waktuRelatif(l.created_at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </>
   );
 }

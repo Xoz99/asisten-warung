@@ -71,7 +71,7 @@ export default function Artifact({ api, tab }) {
 
   return (
     <div className="art" onDragEnter={onDragEnter} onDragLeave={onDragLeave} onDragOver={(e) => adaFile(e) && e.preventDefault()} onDrop={onDrop}>
-      <h1 className="sr-only">Artifact</h1>
+      <h1 className="db-judul">Artifact</h1>
       <aside className="art-samping" aria-label="Folder & aksi">
         <div className="art-aksi">
           <button className="btn utama" onClick={() => setModal({ jenis: 'unggah', files: [] })}>
@@ -205,16 +205,16 @@ function Kapasitas({ r }) {
         </b>
       </div>
       <div className="art-disk-bar" role="img" aria-label={d ? `Disk ${persen} persen kepakai. Artifact ${ukuranFile(r.terpakai)}, sisa ${ukuranFile(d.sisa)}.` : 'Kapasitas disk nggak kebaca'}>
-        <i style={{ width: `${pArt}%`, background: 'var(--biru)' }} />
-        <i style={{ width: `${pLain}%`, background: '#3F3F46' }} />
+        <i style={{ width: `${pArt}%`, background: 'var(--batang)' }} />
+        <i style={{ width: `${pLain}%`, background: 'var(--batang-2)' }} />
       </div>
       <ul className="art-disk-baris">
         <li>
-          <i style={{ background: 'var(--biru)' }} /> Artifact <b className="p-num">{ukuranFile(r.terpakai)}</b>
+          <i style={{ background: 'var(--batang)' }} /> Artifact <b className="p-num">{ukuranFile(r.terpakai)}</b>
         </li>
         {d && (
           <li>
-            <i style={{ background: '#E4E4E7' }} /> Sisa <b className="p-num" style={persen > 90 ? { color: 'var(--merah)' } : undefined}>{ukuranFile(d.sisa)}</b>
+            <i style={{ background: 'var(--panel-3)' }} /> Sisa <b className="p-num" style={persen > 90 ? { color: 'var(--merah)' } : undefined}>{ukuranFile(d.sisa)}</b>
           </li>
         )}
       </ul>
@@ -883,7 +883,7 @@ function Detail({ api, id, pohon, onTutup, onBerubah, onEditCatatan, setPesan })
   };
 
   const baris = (label, isi) => (
-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '1px solid #e4e4e7' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '1px solid var(--tepi)' }}>
       <span className="adm-redup">{label}</span>
       <b style={{ textAlign: 'right', overflowWrap: 'anywhere' }}>{isi || '-'}</b>
     </div>
@@ -1059,7 +1059,7 @@ function UbahInfo({ api, a, pohon, onBatal, onSimpan }) {
   return (
     <form
       className="adm-kartu"
-      style={{ margin: '12px 0 16px', boxShadow: 'none' }}
+      style={{ margin: '12px 0 16px' }}
       onSubmit={async (e) => {
         e.preventDefault();
         setError('');

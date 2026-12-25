@@ -629,7 +629,7 @@ function TabRingkas({ api, base, modeSales, lead, detail, aktivitas, muat, setEr
 
       {!lead.hasil && (
         <div className="ld-dua" style={{ marginTop: 18 }}>
-          <button className="btn" style={{ background: 'var(--hijau)' }} onClick={onMenang}>
+          <button className="btn" style={{ background: 'var(--hijau-l)', color: 'var(--hijau)' }} onClick={onMenang}>
             Tandai menang
           </button>
           <button className="btn bahaya" onClick={onGagal}>
@@ -737,7 +737,7 @@ function TabKunjungan({ kunjungan, kategoriTop, onWa, onBuka, onLihatFoto, onBar
                 )}
                 <div className="adm-tombol" style={{ justifyContent: 'flex-end', marginTop: 0 }}>
                   {k.kategori !== 'Tanpa keberatan' && (
-                    <button className="btn kecil" style={{ background: 'var(--hijau)' }} onClick={() => onWa(k.kategori)}>
+                    <button className="btn kecil" style={{ background: 'var(--hijau-l)', color: 'var(--hijau)' }} onClick={() => onWa(k.kategori)}>
                       WA follow-up
                     </button>
                   )}
@@ -891,7 +891,7 @@ function ModalWa({ api, lead, kunjungan, saya, awal, onTutup, onTerkirim }) {
         </button>
         <button
           className="btn"
-          style={{ background: 'var(--hijau)' }}
+          style={{ background: 'var(--hijau-l)', color: 'var(--hijau)' }}
           disabled={!lead.telepon || !teks.trim()}
           onClick={() => {
             window.open(waLink(lead.telepon, teks), '_blank', 'noopener');

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usulan: gaya sekarang, susunan baru</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f1ee;--putih:#fff;--hitam:#1f1f22;--kuning:#ffd400;--abu:#66666b;--garis:#e2e1dc;--merah:#c22b1c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#cfcec9;color:var(--hitam);padding:28px;-webkit-font-smoothing:antialiased}
+.deret{display:flex;gap:40px;justify-content:center}
+figure{width:390px}
+figcaption{font-size:18px;font-weight:700;margin-bottom:12px}
+.hp{width:390px;height:844px;background:var(--bg);border:8px solid #111;border-radius:44px;overflow:hidden;position:relative;font-variant-numeric:tabular-nums}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.head{display:flex;justify-content:space-between;align-items:flex-end;padding:24px 22px 16px}
+h1{font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.head p{font-size:14px;color:var(--abu);font-weight:500;margin-top:3px}
+.head .jam{text-align:right}
+.head .jam b{font-size:15px}
+
+/* satu blok "tiket": untung di atas, penjualan & kasbon menyatu di bawah */
+.tiket{margin:0 14px;background:var(--hitam);color:#fff;border-radius:28px 28px 28px 8px}
+.tiket .atas{padding:22px 22px 18px}
+.tiket .lbl{font-size:14px;font-weight:600;color:#b9b9bd}
+.tiket .big{font-size:46px;font-weight:800;color:var(--kuning);letter-spacing:-.045em;line-height:1.1;margin-top:4px}
+.tiket .ket{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:#b9b9bd;font-weight:500}
+.titikgeser{display:flex;gap:5px}
+.titikgeser i{width:6px;height:6px;border-radius:9px;background:#ffffff40}
+.titikgeser i:first-child{width:18px;background:var(--kuning)}
+.sobek{position:relative;border-top:1.5px dashed #ffffff2e}
+.sobek::before,.sobek::after{content:"";position:absolute;top:-10px;width:20px;height:20px;border-radius:50%;background:var(--bg)}
+.sobek::before{left:-10px}.sobek::after{right:-10px}
+.bawah{display:grid;grid-template-columns:1fr 1fr}
+.bawah>div{padding:14px 22px 16px;display:flex;justify-content:space-between;align-items:center}
+.bawah>div+div{border-left:1.5px dashed #ffffff2e}
+.bawah span{display:block;font-size:12.5px;color:#b9b9bd;font-weight:600}
+.bawah p{font-size:22px;font-weight:800;margin-top:1px}
+.bawah em{font-style:normal;color:#b9b9bd;font-size:20px}
+
+/* tombol "gagang": kepala kuning menempel di ujung */
+.jaga{margin:12px 14px 0;display:flex;align-items:stretch;background:var(--putih);border-radius:8px 28px 28px 28px;overflow:hidden}
+.jaga div{flex:1;padding:14px 20px}
+.jaga b{display:block;font-size:15.5px}
+.jaga small{font-size:12.5px;color:var(--abu);font-weight:500}
+.jaga i{width:68px;background:var(--kuning);display:grid;place-items:center;border-radius:28px 0 0 28px}
+
+h2{font-size:17px;font-weight:800;letter-spacing:-.02em;margin:22px 22px 12px;display:flex;justify-content:space-between;align-items:baseline}
+h2 span{font-size:13px;color:var(--abu);font-weight:600;letter-spacing:0}
+
+/* langkah awal: jalur, bukan daftar kotak */
+.jalur{margin:0 22px;position:relative}
+.jalur::before{content:"";position:absolute;left:15px;top:20px;bottom:24px;width:2px;background:var(--garis)}
+.lkh{display:flex;gap:14px;align-items:flex-start;padding:7px 0;position:relative}
+.no{width:32px;height:32px;border-radius:50%;background:var(--bg);border:2px solid #c9c8c2;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none;color:var(--abu)}
+.lkh>div{flex:1;padding-top:6px;font-size:14.5px;font-weight:600}
+.lkh.kini .no{background:var(--kuning);border-color:var(--kuning);color:var(--hitam)}
+.lkh.kini>div{background:var(--putih);border-radius:8px 22px 22px 22px;padding:14px 16px}
+.lkh.kini b{font-size:15.5px}
+.lkh.kini p{font-size:13px;color:var(--abu);font-weight:500;line-height:1.45;margin:4px 0 12px}
+.tbl{display:inline-block;background:var(--hitam);color:var(--kuning);border-radius:14px;padding:11px 18px;font-size:13.5px;font-weight:700}
+
+/* stok: lajur geser */
+.rak{display:flex;gap:10px;padding:0 14px}
+.rak>div{width:118px;flex:none;background:var(--putih);border-radius:8px 22px 22px 22px;padding:14px}
+.rak p{font-size:30px;font-weight:800;color:var(--merah);line-height:1}
+.rak small{display:block;font-size:12px;color:var(--abu);font-weight:600}
+.rak b{display:block;font-size:13px;line-height:1.3;margin-top:10px;min-height:34px}
+.utang{margin:0 22px}
+.utang>div{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1.5px solid var(--garis)}
+.av{width:40px;height:40px;border-radius:50% 50% 50% 8px;background:var(--hitam);color:var(--kuning);display:grid;place-items:center;font-weight:800;font-size:13px}
+.utang span{flex:1;font-size:15px;font-weight:700}
+.utang small{display:block;font-size:12.5px;color:var(--abu);font-weight:500}
+
+/* navigasi: empat menu di kiri, Catat jadi tombol besar di bawah jempol kanan */
+.dok{position:absolute;left:12px;right:12px;bottom:14px;display:flex;gap:8px;align-items:stretch}
+.menu{flex:1;height:72px;background:var(--hitam);border-radius:26px;display:grid;grid-template-columns:repeat(4,1fr);padding:8px;gap:2px}
+.menu div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10.5px;font-weight:600;color:#b4b4b8;border-radius:19px}
+.menu .on{background:#fff;color:var(--hitam);font-weight:800}
+.catat{width:88px;height:72px;background:var(--kuning);border-radius:26px 26px 26px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:800}
+.catat svg{width:28px;height:28px;stroke-width:2}
+</style>
+</head>
+<body>
+<div class="deret">
+<figure>
+<figcaption>Akun baru (seperti layar lu sekarang)</figcaption>
+<div class="hp">
+  <div class="head"><div><h1>Siang, menantuqu</h1><p>warung qu</p></div><div class="jam"><b>13.07</b><p>28° Jakarta</p></div></div>
+  <div class="tiket">
+    <div class="atas"><p class="lbl">Untung hari ini</p><p class="big">Rp 0</p><div class="ket">geser untuk Penjualan<div class="titikgeser"><i></i><i></i></div></div></div>
+    <div class="sobek"></div>
+    <div class="bawah"><div><div><span>Penjualan</span><p>0×</p></div><em>›</em></div><div><div><span>Kasbon</span><p>0</p></div><em>›</em></div></div>
+  </div>
+  <h2>Langkah awal<span>tutup</span></h2>
+  <div class="jalur">
+    <div class="lkh kini"><i class="no" style="font-style:normal">1</i><div><b>Masukin barang daganganmu</b><p>Ambil dari katalog, centang barang yang kamu jual. Nggak perlu ngetik satu-satu.</p><span class="tbl">Buka katalog</span></div></div>
+    <div class="lkh"><i class="no" style="font-style:normal">2</i><div>Catat penjualan pertama</div></div>
+    <div class="lkh"><i class="no" style="font-style:normal">3</i><div>Tambahin nama keluarga yang ikut jaga</div></div>
+    <div class="lkh"><i class="no" style="font-style:normal">4</i><div>Tanya Mang AI</div></div>
+  </div>
+  <div class="jaga" style="margin-top:16px"><div><b>Serah terima jaga</b><small>Tutup giliran &amp; hitung uang laci</small></div><i><svg><use href="#tukar"/></svg></i></div>
+  <div class="dok"></div>
+</div>
+</figure>
+
+<figure>
+<figcaption>Sudah dipakai (data contoh)</figcaption>
+<div class="hp">
+  <div class="head"><div><h1>Pagi, Pak Budi</h1><p>Warung Berkah</p></div><div class="jam"><b>08.15</b><p>28° Jakarta</p></div></div>
+  <div class="tiket">
+    <div class="atas"><p class="lbl">Untung hari ini</p><p class="big">Rp 184.500</p><div class="ket">Naik Rp 12.000 dari kemarin<div class="titikgeser"><i></i><i></i></div></div></div>
+    <div class="sobek"></div>
+    <div class="bawah"><div><div><span>Penjualan</span><p>47×</p></div><em>›</em></div><div><div><span>Kasbon</span><p>310rb</p></div><em>›</em></div></div>
+  </div>
+  <div class="jaga"><div><b>Serah terima jaga</b><small>Tutup giliran &amp; hitung uang laci</small></div><i><svg><use href="#tukar"/></svg></i></div>
+  <h2>Sebentar lagi habis</h2>
+  <div class="rak">
+    <div><p>1</p><small>tersisa</small><b>Telur ayam (kg)</b></div>
+    <div><p>2</p><small>tersisa</small><b>Minyak goreng 1L</b></div>
+    <div><p>3</p><small>tersisa</small><b>Mie instan goreng</b></div>
+  </div>
+  <h2>Yang belum bayar<span>Pelanggan ›</span></h2>
+  <div class="utang">
+    <div><i class="av" style="font-style:normal">BS</i><span>Bu Sri<small>5 hari lalu</small></span><b>Rp 85.000</b></div>
+    <div><i class="av" style="font-style:normal">PJ</i><span>Pak Jaya<small>2 hari lalu</small></span><b>Rp 47.000</b></div>
+  </div>
+  <div class="dok"></div>
+</div>
+</figure>
+</div>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="tukar" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol></svg>
+<template id="dok">
+  <div class="menu">
+    <div class="on"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>Beranda</div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3.2 20 7.4v9.2L12 20.8 4 16.6V7.4zM4 7.4l8 4.2 8-4.2M12 11.6v9.2"/></svg>Stok</div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 5.8h16v10.4h-8.6L7 20v-3.8H4z"/></svg>Tanya</div>
+    <div><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3"/></svg>Lainnya</div>
+  </div>
+  <div class="catat"><svg viewBox="0 0 24 24"><path d="M2 6.5V4A1.5 1.5 0 0 1 3.5 2.5H6M18 2.5h2.5A1.5 1.5 0 0 1 22 4v2.5M2 17.5V20a1.5 1.5 0 0 0 1.5 1.5H6M18 21.5h2.5A1.5 1.5 0 0 0 22 20v-2.5M2.5 12h19"/></svg>Catat</div>
+</template>
+<script>for (const d of document.querySelectorAll('.dok')) d.append(document.getElementById('dok').content.cloneNode(true));</script>
+</body>
+</html>

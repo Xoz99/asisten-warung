@@ -27,11 +27,18 @@ const NAMA_METODE = { qris: 'QRIS', gopay: 'GoPay', shopeepay: 'ShopeePay', bank
 
 export default function Keuangan({ api, apiProduk, tab }) {
   const aktif = TABS.some((t) => t.id === tab) ? tab : 'ringkasan';
+  const kepala = (aksi) => (
+    <>
+      <header className="adm-kepala">
+        <h1 className="db-judul">Keuangan</h1>
+        {aksi}
+      </header>
+      <Tabs daftar={TABS} aktif={aktif} href={(id) => `#/keuangan/${id}`} />
+    </>
+  );
   return (
     <>
-      <h1 className="sr-only">Keuangan</h1>
-      <Tabs daftar={TABS} aktif={aktif} href={(id) => `#/keuangan/${id}`} />
-      {aktif === 'ringkasan' && <Ringkasan api={api} />}
+      {aktif === 'ringkasan' ? <Ringkasan api={api} kepala={kepala} /> : kepala()}
       {aktif === 'bagi-hasil' && <BagiHasil api={api} />}
       {aktif === 'pembayaran' &&
         (apiProduk ? (
@@ -43,25 +50,32 @@ export default function Keuangan({ api, apiProduk, tab }) {
   );
 }
 
-function Ringkasan({ api }) {
+function Ringkasan({ api, kepala }) {
   const [bulan, setBulan] = useState(new Date().toISOString().slice(0, 7));
   const [catat, setCatat] = useState(false);
   const [hapus, setHapus] = useState(null);
   const { data: d, error, muat } = useData(api, `/keuangan?bulan=${bulan}`);
 
+  // Transaksi dikelompokin per tanggal, urutannya ikut server.
+  const perTanggal = [];
+  for (const t of d?.transaksi || []) {
+    const hari = tgl(t.tanggal);
+    if (perTanggal.at(-1)?.hari !== hari) perTanggal.push({ hari, isi: [] });
+    perTanggal.at(-1).isi.push(t);
+  }
+
   const maksKategori = Math.max(1, ...(d?.perKategori || []).map((k) => k.total));
 
   return (
     <>
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 18 }}>
-        <div className="field" style={{ margin: 0 }}>
-          <label htmlFor="bulan-keuangan">Bulan</label>
-          <input id="bulan-keuangan" type="month" value={bulan} max={new Date().toISOString().slice(0, 7)} onChange={(e) => e.target.value && setBulan(e.target.value)} />
+      {kepala(
+        <div className="adm-tombol">
+          <input type="month" value={bulan} max={new Date().toISOString().slice(0, 7)} onChange={(e) => e.target.value && setBulan(e.target.value)} aria-label="Bulan" />
+          <button className="btn utama" onClick={() => setCatat(true)}>
+            + Catat transaksi
+          </button>
         </div>
-        <button className="btn utama" onClick={() => setCatat(true)}>
-          + Catat transaksi
-        </button>
-      </div>
+      )}
 
       {error ? (
         <Gagal apa="data keuangan" pesan={error} onUlang={muat} />
@@ -69,42 +83,33 @@ function Ringkasan({ api }) {
         <Memuat apa="data keuangan" />
       ) : (
         <>
-          <section className="adm-angka" aria-label={`Ringkasan ${bulanLabel(bulan, true)}`}>
-            <div className="adm-kartu adm-stat fokus">
-              <span className="adm-label">Masuk {bulanLabel(bulan)}</span>
-              <span className="nilai p-num" style={{ fontSize: 30 }}>
-                {rupiah(d.masuk)}
-              </span>
-            </div>
-            <div className="adm-kartu adm-stat">
-              <span className="adm-label">Keluar {bulanLabel(bulan)}</span>
-              <span className="nilai p-num">{rupiah(d.keluar)}</span>
-            </div>
-            <div className="adm-kartu adm-stat">
-              <span className="adm-label">Selisih bulan ini</span>
-              <span className="nilai p-num" style={{ color: d.selisih < 0 ? 'var(--merah)' : undefined }}>
-                {d.selisih < 0 ? '-' : '+'}
-                {rupiah(Math.abs(d.selisih))}
-              </span>
-            </div>
-            <div className="adm-kartu adm-stat">
+          <section className="adm-kartu ku-atas" aria-label={`Ringkasan ${bulanLabel(bulan, true)}`}>
+            <div className="ku-kiri">
               <span className="adm-label">Saldo kas (semua waktu)</span>
-              <span className="nilai p-num">{rupiah(d.saldo)}</span>
+              <b className="ku-saldo p-num">{rupiah(d.saldo)}</b>
               <span className="adm-redup">Masuk dikurangi keluar sejak awal dicatat</span>
-            </div>
-          </section>
-
-          <div className="adm-kolom">
-            <section className="adm-kartu">
-              <div className="adm-kartu-kepala">
-                <h2>Masuk vs keluar, 6 bulan terakhir</h2>
-              </div>
+              <h2>Masuk vs keluar, 6 bulan terakhir</h2>
               <GrafikKas kas={d.kas} />
-            </section>
-            <section className="adm-kartu">
-              <div className="adm-kartu-kepala hitam">
-                <h2>Ke mana uang keluar, {bulanLabel(bulan)}</h2>
-              </div>
+            </div>
+            <div className="ku-kanan">
+              <dl className="ku-rinci">
+                <div>
+                  <dt>Masuk {bulanLabel(bulan)}</dt>
+                  <dd className="p-num">{rupiah(d.masuk)}</dd>
+                </div>
+                <div>
+                  <dt>Keluar {bulanLabel(bulan)}</dt>
+                  <dd className="p-num">{rupiah(d.keluar)}</dd>
+                </div>
+                <div>
+                  <dt>Selisih bulan ini</dt>
+                  <dd className="p-num" style={{ color: d.selisih < 0 ? 'var(--merah)' : undefined }}>
+                    {d.selisih < 0 ? '-' : '+'}
+                    {rupiah(Math.abs(d.selisih))}
+                  </dd>
+                </div>
+              </dl>
+              <h2>Ke mana uang keluar, {bulanLabel(bulan)}</h2>
               {d.perKategori.length === 0 ? (
                 <Kosong judul="Belum ada pengeluaran" aksi={<button className="btn kecil" onClick={() => setCatat(true)}>Catat pengeluaran</button>}>
                   Pengeluaran bulan ini belum dicatat.
@@ -120,14 +125,14 @@ function Ringkasan({ api }) {
                         {rupiah(k.total)}
                       </span>
                       <div className="adm-batang-isi" aria-hidden="true">
-                        <span style={{ width: `${(k.total / maksKategori) * 100}%`, background: 'var(--oranye)' }} />
+                        <span style={{ width: `${(k.total / maksKategori) * 100}%`, background: 'var(--batang)' }} />
                       </div>
                     </div>
                   ))}
                 </div>
               )}
-            </section>
-          </div>
+            </div>
+          </section>
 
           <h2 className="adm-judul-tab" style={{ margin: '28px 0 12px' }}>
             Transaksi {bulanLabel(bulan, true)}
@@ -137,55 +142,38 @@ function Ringkasan({ api }) {
               Pembayaran langganan yang lunas masuk sendiri. Pengeluaran & pemasukan lain dicatat manual.
             </Kosong>
           ) : (
-            <div className="adm-gulir">
-              <table className="adm-tabel">
-                <thead>
-                  <tr>
-                    <th>Tanggal</th>
-                    <th>Deskripsi</th>
-                    <th>Kategori</th>
-                    <th>Metode</th>
-                    <th>Sumber</th>
-                    <th className="kanan">Jumlah</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.transaksi.map((t) => (
-                    <tr key={t.sumber + t.id}>
-                      <td>{tgl(t.tanggal)}</td>
-                      <td>
-                        <b>{t.deskripsi}</b>
-                        {t.pihak && <div className="adm-redup">{t.pihak}</div>}
-                      </td>
-                      <td>
-                        <span className="adm-chip">{NAMA_KATEGORI[t.kategori] || t.kategori}</span>
-                      </td>
-                      <td>{NAMA_METODE[t.metode] || t.metode || '-'}</td>
-                      <td>
-                        {t.sumber === 'midtrans' ? (
-                          <span className="adm-chip biru">Midtrans</span>
-                        ) : (
-                          <span className="adm-redup">dicatat {t.admin_nama || 'admin'}</span>
-                        )}
-                      </td>
-                      <td className="kanan">
-                        <b className="p-num" style={{ color: t.jenis === 'keluar' ? 'var(--merah)' : undefined }}>
+            <div className="adm-buku">
+              {perTanggal.map((g) => (
+                <section key={g.hari}>
+                  <h3>{g.hari}</h3>
+                  <ul>
+                    {g.isi.map((t) => (
+                      <li key={t.sumber + t.id} className="ku-baris">
+                        <div>
+                          <b>{t.deskripsi}</b>
+                          {t.pihak && <span className="adm-redup"> {t.pihak}</span>}
+                          <div className="adm-redup">
+                            {NAMA_KATEGORI[t.kategori] || t.kategori}
+                            {t.metode ? `, ${NAMA_METODE[t.metode] || t.metode}` : ''}
+                          </div>
+                        </div>
+                        <span className="adm-redup">{t.sumber === 'midtrans' ? 'Midtrans' : `dicatat ${t.admin_nama || 'admin'}`}</span>
+                        <b className="p-num ku-jumlah" style={{ color: t.jenis === 'keluar' ? 'var(--merah)' : undefined }}>
                           {t.jenis === 'keluar' ? '-' : '+'}
                           {rupiah(t.jumlah)}
                         </b>
-                      </td>
-                      <td>
-                        {t.sumber === 'manual' && (
+                        {t.sumber === 'manual' ? (
                           <button className="btn kecil" onClick={() => setHapus(t)} aria-label={`Hapus transaksi ${t.deskripsi}`}>
                             Hapus
                           </button>
+                        ) : (
+                          <span aria-hidden="true" />
                         )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
             </div>
           )}
         </>

@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><title>Dompet warung</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}body{background:#d5d6d8;padding:28px;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;color:#141416}
+figure{width:390px;margin:auto}figcaption{font-size:19px;font-weight:600;margin-bottom:12px}
+.hp{height:844px;border:8px solid #0c0c0c;border-radius:48px;overflow:hidden;position:relative;background:#efeff1;padding:22px 16px}
+i,em{font-style:normal}i{display:grid;place-items:center;flex:none}b{font-weight:600}small{display:block;font-size:12.5px;color:#7b7b82}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.kep{display:flex;align-items:center;gap:10px}.kep div{flex:1}.bulat{width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:0 6px 16px -10px #0006;position:relative;font-weight:600;font-size:14px}
+.bulat s{position:absolute;top:-2px;right:-2px;width:18px;height:18px;border-radius:50%;background:#e5433a;color:#fff;font-size:10.5px;text-decoration:none;display:grid;place-items:center}
+.dompet{position:relative;height:252px;margin-top:16px;border-radius:30px;background:#2b2b2e;box-shadow:0 20px 30px -20px #000a}
+.kartu{position:absolute;left:22px;right:22px;top:20px;height:130px;border-radius:18px;background:linear-gradient(135deg,#ffe066,#ffc400 55%,#f0ac00);padding:16px 18px;display:flex;justify-content:space-between;font-size:14px;font-weight:600}
+.kantong{position:absolute;left:0;bottom:0;width:100%;height:178px;filter:drop-shadow(0 -6px 8px #0006)}
+.isi{position:absolute;left:24px;right:24px;bottom:24px;color:#fff;display:flex;justify-content:space-between;align-items:flex-end}
+.isi small{color:#a9a9b0}.isi p{font-size:32px;font-weight:600;letter-spacing:-.025em;margin-top:2px}.isi em{color:#ffd400;font-size:12.5px;font-weight:600;padding-bottom:7px}
+.aksi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.aksi div{background:#fff;border-radius:20px;height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:500;color:#55555c}.aksi svg{color:#141416;width:23px;height:23px}
+.panel{background:#fff;border-radius:28px;margin-top:12px;padding:18px 12px 12px;height:380px}
+.panel h2{font-size:17px;font-weight:600;padding:0 8px 12px;display:flex;justify-content:space-between;align-items:center}.panel h2 span{font-size:13px;color:#7b7b82;font-weight:500}
+.t{background:#f1f1f3;border-radius:20px;margin-bottom:10px}
+.atas{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid #ececef;border-radius:20px;padding:11px 12px;font-size:14.5px}.n{flex:1}.am{text-align:right}
+.av{width:42px;height:42px;border-radius:50%;background:#f1f1f3}
+.kaki{display:flex;justify-content:space-between;padding:7px 14px 8px;font-size:12px;color:#66666d}.kaki em{font-weight:600;color:#8a6200}
+nav{position:absolute;left:28px;right:28px;bottom:18px;height:66px;border-radius:40px;background:#1c1c1f;display:flex;align-items:center;justify-content:space-between;padding:0 9px;color:#8d8d95;box-shadow:0 16px 28px -12px #000b}
+nav i{width:46px;height:46px;border-radius:30px}nav .on{display:flex;align-items:center;gap:8px;height:48px;padding:0 18px;border-radius:30px;background:#38383d;color:#fff;font-size:13.5px;font-weight:600}
+nav .c{background:#ffd400;color:#141416}
+path[d^="M6 12h.01"]{stroke-width:3}</style>
+<figure><figcaption>4. Dompet warung (referensi 4)</figcaption><div class="hp">
+<div class="kep"><i class="bulat">PB</i><div><small>Pagi, Pak Budi</small><b>Warung Berkah</b></div><i class="bulat"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg><s>3</s></i></div>
+<div class="dompet">
+ <div class="kartu"><span>Kas hari ini</span><span>Rp 620.000</span></div>
+ <svg class="kantong" viewBox="0 0 358 178" preserveAspectRatio="none" style="width:100%;height:178px;stroke:none">
+  <path fill="#202023" d="M0 30Q0 6 26 6H104C130 6 138 40 179 40S228 6 254 6H332Q358 6 358 30V148Q358 178 328 178H30Q0 178 0 148Z"/>
+  <path fill="none" stroke="#77777e" stroke-width="1.4" stroke-dasharray="6 6" d="M11 32Q11 17 28 17H101C126 17 136 51 179 51S232 17 257 17H330Q347 17 347 32V148Q347 167 328 167H30Q11 167 11 148Z"/>
+ </svg>
+ <div class="isi"><div><small>Untung hari ini</small><p>Rp 184.500</p></div><em>Naik Rp 12.000</em></div>
+</div>
+<div class="aksi"><div><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg>Catat jualan</div><div><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>Serah terima</div><div><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-5 7-5s6 1 7 5"/></svg>Pelanggan</div></div>
+<div class="panel"><h2>Penjualan terakhir<span>47× hari ini</span></h2>
+<div class="t"><div class="atas"><i class="av"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></i><div class="n"><b>Teh gelas, Mie instan</b><small>Pak Budi</small></div><div class="am"><b>+Rp 11.000</b><small>08.10</small></div></div><div class="kaki"><span>Untung Rp 2.400</span><em>Tunai</em></div></div>
+<div class="t"><div class="atas"><i class="av"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg></i><div class="n"><b>Beras 5 kg</b><small>Pak Budi</small></div><div class="am"><b>+Rp 68.000</b><small>07.45</small></div></div><div class="kaki"><span>Untung Rp 6.000</span><em>QRIS</em></div></div>
+<div class="t"><div class="atas"><i class="av"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-5 7-5s6 1 7 5"/></svg></i><div class="n"><b>Bu Sri</b><small>Kasbon</small></div><div class="am"><b>Rp 85.000</b><small>5 hari lalu</small></div></div><div class="kaki"><span>Belum bayar</span><em>Terima bayaran</em></div></div>
+</div>
+<nav><div class="on"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Beranda</div><i><svg viewBox="0 0 24 24"><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9zM4 7.5 12 12l8-4.5M12 12v9"/></svg></i><i class="c"><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4z"/></svg></i><i><svg viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></i></nav>
+</div></figure>

@@ -9,7 +9,7 @@
 // thread utama), dan face-api dikasih "environment" versi worker (OffscreenCanvas + fetch).
 //
 // Pesan masuk:  { id, tipe: 'muat' }
-//               { id, tipe: 'deteksi', data: ArrayBuffer RGBA, lebar, tinggi, ambang: [0.5, 0.3] }
+//               { id, tipe: 'deteksi', data: ArrayBuffer RGBA, lebar, tinggi, ambang: 0.3 }
 // Pesan keluar: { id, ok: true, descriptor: number[] | null }  atau  { id, ok: false, pesan }
 import * as faceapi from '@vladmandic/face-api';
 
@@ -55,11 +55,17 @@ function muat() {
       ]);
       // Panasin: shader WebGL baru dikompilasi pas inferensi pertama (bisa 1-3 detik). Dijalanin di sini biar
       // ongkosnya nggak nempel ke percobaan pertama pas kamera udah diarahin ke pembeli.
-      const kosong = tf.zeros([240, 320, 3], 'int32');
+      // KETIGA model dipanasin satu-satu: gambar kosong nggak punya wajah, jadi lewat detectSingleFace doang
+      // model landmark & descriptor nggak ikut jalan - wajah pertama kena kompilasi sampai 6 detik (diukur).
+      const kosong = tf.zeros([480, 640, 3], 'int32');
+      const muka = tf.zeros([150, 150, 3], 'int32');
       try {
         await faceapi.detectSingleFace(kosong, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }));
+        await faceapi.nets.faceLandmark68Net.detectLandmarks(muka);
+        await faceapi.nets.faceRecognitionNet.computeFaceDescriptor(muka);
       } finally {
         kosong.dispose();
+        muka.dispose();
       }
       return tf.getBackend();
     })().catch((e) => {
@@ -75,14 +81,11 @@ async function deteksi({ data, lebar, tinggi, ambang }) {
   const tf = faceapi.tf;
   const gambar = tf.browser.fromPixels({ data: new Uint8Array(data), width: lebar, height: tinggi });
   try {
-    for (const minConfidence of ambang) {
-      const hasil = await faceapi
-        .detectSingleFace(gambar, new faceapi.SsdMobilenetv1Options({ minConfidence }))
-        .withFaceLandmarks()
-        .withFaceDescriptor();
-      if (hasil) return Array.from(hasil.descriptor);
-    }
-    return null;
+    const hasil = await faceapi
+      .detectSingleFace(gambar, new faceapi.SsdMobilenetv1Options({ minConfidence: ambang }))
+      .withFaceLandmarks()
+      .withFaceDescriptor();
+    return hasil ? Array.from(hasil.descriptor) : null;
   } finally {
     gambar.dispose();
   }

@@ -41,7 +41,6 @@ export default function Sales({ api, produk }) {
     <>
       <header className="adm-kepala">
         <div>
-          <h2 className="adm-judul-tab">Sales</h2>
           <p className="adm-sub">Warung bawaan tiap sales & siapa yang udah langganan {produk.nama}.</p>
         </div>
         <button className="btn kecil" onClick={muat} disabled={memuat}>
@@ -55,7 +54,7 @@ export default function Sales({ api, produk }) {
         !error && <p className="adm-sub">Memuat…</p>
       ) : (
         <>
-          <div className="adm-angka">
+          <div className="adm-lajur">
             <Angka label="Warung daftar" nilai={total('daftar')} />
             <Angka label="Pernah bayar" nilai={total('bayar')} />
             <Angka label="Omzet bulan ini" nilai={rupiah(total('omzet_bulan_ini'))} />

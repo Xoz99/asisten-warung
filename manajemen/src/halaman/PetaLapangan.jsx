@@ -7,13 +7,13 @@ import { Gagal, Memuat, useData } from '../komponen/Ui.jsx';
 // Peta kunjungan sales: satu titik per log kunjungan (dari GPS waktu dicatat). Buat lihat daerah mana yang udah
 // dijangkau dan sales mana yang pegang daerah itu. Peta dasar: OpenStreetMap.
 const HASIL = {
-  berhasil: { nama: 'Berhasil', warna: '#16A34A' },
-  tertarik: { nama: 'Tertarik', warna: '#1D4ED8' },
-  pikir: { nama: 'Pikir-pikir', warna: '#EAB308' },
-  ditolak: { nama: 'Ditolak', warna: '#DC2626' },
+  berhasil: { nama: 'Berhasil', warna: '#3DD598' },
+  tertarik: { nama: 'Tertarik', warna: '#8DB6FF' },
+  pikir: { nama: 'Pikir-pikir', warna: '#F2C14E' },
+  ditolak: { nama: 'Ditolak', warna: '#F98080' },
 };
 // Warna per sales: dibedain jelas satu sama lain, urutannya tetap biar sales yang sama selalu warnanya sama.
-const PALET = ['#1D4ED8', '#DC2626', '#16A34A', '#9333EA', '#EA580C', '#0891B2', '#DB2777', '#65A30D', '#B45309', '#4F46E5', '#0D9488', '#BE123C'];
+const PALET = ['#8DB6FF', '#F98080', '#3DD598', '#C0AEFB', '#FBA66B', '#5CD3E6', '#F49AC8', '#B8D96B', '#F2C14E', '#9AA5FF', '#5FD6C0', '#E7A6A6'];
 const PERIODE = [
   ['7', '7 hari'],
   ['30', '30 hari'],
@@ -79,9 +79,9 @@ export default function PetaLapangan({ api, sales }) {
     lapisan.current.clearLayers();
     const batas = [];
     for (const t of data.titik) {
-      const warna = warnai === 'hasil' ? HASIL[t.hasil]?.warna || '#52525B' : warnaSales[t.sales_id] || '#52525B';
+      const warna = warnai === 'hasil' ? HASIL[t.hasil]?.warna || '#A0A0A8' : warnaSales[t.sales_id] || '#A0A0A8';
       const lokasi = `https://www.google.com/maps?q=${t.lat},${t.lng}`;
-      L.circleMarker([t.lat, t.lng], { radius: 8, color: '#111', weight: 2, fillColor: warna, fillOpacity: 0.9 })
+      L.circleMarker([t.lat, t.lng], { radius: 8, color: '#09090A', weight: 2, fillColor: warna, fillOpacity: 0.9 })
         .bindPopup(
           `<div class="pt-popup"><b>${esc(t.id_kunjungan || `Kunjungan #${t.nomor}`)}</b>` +
             `<span>${esc(t.sales_nama || '-')} · ${esc(tgl(t.tanggal))}</span>` +
@@ -176,7 +176,7 @@ export default function PetaLapangan({ api, sales }) {
             {ringkas.map((r) => (
               <li key={r.id}>
                 <button onClick={() => fokus(r.titik)} title="Zoom ke kunjungan sales ini">
-                  {!sales && warnai === 'sales' && <i style={{ background: warnaSales[r.id] || '#52525B' }} aria-hidden="true" />}
+                  {!sales && warnai === 'sales' && <i style={{ background: warnaSales[r.id] || '#A0A0A8' }} aria-hidden="true" />}
                   <span className="pt-sales-teks">
                     <b>{r.nama}</b>
                     <span>

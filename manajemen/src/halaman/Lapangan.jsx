@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { tgl, waktu } from '../lib/format.js';
-import { Gagal, Konfirmasi, Kosong, Memuat, Modal, Tabs, useData } from '../komponen/Ui.jsx';
+import { Gagal, Konfirmasi, Kosong, Memuat, Modal, Saring, Tabs, useData } from '../komponen/Ui.jsx';
 import { bacaSesi } from '../lib/api.js';
 import { keWebp } from '../lib/gambar.js';
 import QRCode from 'qrcode';
@@ -48,7 +48,7 @@ export default function Lapangan({ api, admin, tab }) {
   return (
     <>
       <header className="adm-kepala">
-        <h1 className="sr-only">Sales Lapangan</h1>
+        <h1 className="db-judul">Sales Lapangan</h1>
         <button className="btn utama" onClick={() => setForm({ awal: {} })}>
           + Catat kunjungan
         </button>
@@ -124,7 +124,7 @@ function Log({ api, sales, versi, onBuka, onCatat }) {
 
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
+      <section className="adm-alat">
         <form
           style={{ flex: '1 1 220px', display: 'flex', minWidth: 0 }}
           onSubmit={(e) => {
@@ -137,39 +137,41 @@ function Log({ api, sales, versi, onBuka, onCatat }) {
             Cari
           </button>
         </form>
-        {!sales && (
-          <select value={f.sales} onChange={(e) => ubah('sales', e.target.value)} aria-label="Filter sales">
-            <option value="">Semua sales</option>
-            {(ins?.sales || []).map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.nama}
-                {s.aktif ? '' : ' (nonaktif)'}
+        <Saring jumlah={['sales', 'kategori', 'hasil', 'dari', 'sampai'].filter((k) => f[k]).length}>
+          {!sales && (
+            <select value={f.sales} onChange={(e) => ubah('sales', e.target.value)} aria-label="Filter sales">
+              <option value="">Semua sales</option>
+              {(ins?.sales || []).map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.nama}
+                  {s.aktif ? '' : ' (nonaktif)'}
+                </option>
+              ))}
+            </select>
+          )}
+          <select value={f.kategori} onChange={(e) => ubah('kategori', e.target.value)} aria-label="Filter kategori">
+            <option value="">Semua kategori</option>
+            {kategori.map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+          <select value={f.hasil} onChange={(e) => ubah('hasil', e.target.value)} aria-label="Filter hasil">
+            <option value="">Semua hasil</option>
+            {Object.entries(HASIL).map(([id, h]) => (
+              <option key={id} value={id}>
+                {h.pendek}
               </option>
             ))}
           </select>
-        )}
-        <select value={f.kategori} onChange={(e) => ubah('kategori', e.target.value)} aria-label="Filter kategori">
-          <option value="">Semua kategori</option>
-          {kategori.map((k) => (
-            <option key={k}>{k}</option>
-          ))}
-        </select>
-        <select value={f.hasil} onChange={(e) => ubah('hasil', e.target.value)} aria-label="Filter hasil">
-          <option value="">Semua hasil</option>
-          {Object.entries(HASIL).map(([id, h]) => (
-            <option key={id} value={id}>
-              {h.pendek}
-            </option>
-          ))}
-        </select>
-        <label className="adm-redup" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          Dari
-          <input type="date" value={f.dari} max={f.sampai || hariIniWib()} onChange={(e) => ubah('dari', e.target.value)} aria-label="Dari tanggal" />
-        </label>
-        <label className="adm-redup" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-          Sampai
-          <input type="date" value={f.sampai} min={f.dari} max={hariIniWib()} onChange={(e) => ubah('sampai', e.target.value)} aria-label="Sampai tanggal" />
-        </label>
+          <label className="adm-redup" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            Dari
+            <input type="date" value={f.dari} max={f.sampai || hariIniWib()} onChange={(e) => ubah('dari', e.target.value)} aria-label="Dari tanggal" />
+          </label>
+          <label className="adm-redup" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+            Sampai
+            <input type="date" value={f.sampai} min={f.dari} max={hariIniWib()} onChange={(e) => ubah('sampai', e.target.value)} aria-label="Sampai tanggal" />
+          </label>
+        </Saring>
         {!sales && (
           <button className="btn" onClick={ekspor} disabled={!data?.length}>
             Ekspor
@@ -213,35 +215,31 @@ function Log({ api, sales, versi, onBuka, onCatat }) {
             <table className="adm-tabel">
               <thead>
                 <tr>
-                  <th>No</th>
-                  <th>Tanggal</th>
-                  {!sales && <th>Sales</th>}
-                  <th>Kategori</th>
-                  <th>Ucapan pelanggan</th>
-                  <th>Respon kamu</th>
+                  <th>Kunjungan</th>
+                  <th>Ucapan &amp; jawaban kamu</th>
                   <th>Respon customer</th>
-                  <th>Hasil</th>
-                  <th>Catatan / insight</th>
                   <th>Toko &amp; lokasi (lat, long)</th>
-                  <th>Foto</th>
+                  <th>Hasil</th>
                 </tr>
               </thead>
               <tbody>
                 {data.map((l) => (
                   <tr key={l.id} className="adm-saring" tabIndex={0} onClick={() => onBuka(l)} onKeyDown={(e) => e.key === 'Enter' && onBuka(l)} style={{ cursor: 'pointer', verticalAlign: 'top' }}>
-                    <td className="adm-mono">{l.nomor}</td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{tgl(l.tanggal)}</td>
-                    {!sales && <td>{l.sales_nama || '-'}</td>}
-                    <td>
-                      <span className="adm-chip">{l.kategori}</span>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      {tgl(l.tanggal)}
+                      <div className="adm-redup">
+                        #{l.nomor}
+                        {!sales && ` ${l.sales_nama || '-'}`}
+                      </div>
                     </td>
-                    <td className="adm-lap-sel">{l.ucapan || <span className="adm-redup">Langsung mau, tanpa keberatan</span>}</td>
-                    <td className="adm-lap-sel">{l.respon_sales}</td>
-                    <td className="adm-lap-sel">{l.respon_customer || <span className="adm-redup">-</span>}</td>
-                    <td>
-                      <span className={`adm-chip ${HASIL[l.hasil]?.warna}`}>{HASIL[l.hasil]?.pendek}</span>
+                    <td className="adm-log-ucapan">
+                      <b>{l.ucapan || 'Langsung mau, tanpa keberatan'}</b>
+                      <div className="adm-redup">{l.respon_sales}</div>
                     </td>
-                    <td className="adm-lap-sel">{l.catatan || <span className="adm-redup">-</span>}</td>
+                    <td className="adm-log-ucapan">
+                      {l.respon_customer || <span className="adm-redup">-</span>}
+                      {l.catatan && <div className="adm-redup">Catatan: {l.catatan}</div>}
+                    </td>
                     <td style={{ whiteSpace: 'nowrap' }}>
                       <b>{l.id_kunjungan || <span className="adm-redup">Toko nggak dicatat</span>}</b>
                       {l.lat != null ? (
@@ -253,7 +251,13 @@ function Log({ api, sales, versi, onBuka, onCatat }) {
                         <div className="adm-redup" style={{ fontSize: 13 }}>tanpa GPS</div>
                       )}
                     </td>
-                    <td style={{ whiteSpace: 'nowrap' }}>{l.foto.length ? `${l.foto.length} foto` : <span className="adm-redup">-</span>}</td>
+                    <td>
+                      <span className={`adm-chip ${HASIL[l.hasil]?.warna}`}>{HASIL[l.hasil]?.pendek}</span>
+                      <div className="adm-redup" style={{ marginTop: 4 }}>
+                        {l.kategori}
+                        {l.foto.length ? `, ${l.foto.length} foto` : ''}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -356,7 +360,7 @@ export function Detail({ api, l, admin, onTutup, onUbah, onHapus }) {
         </p>
         {bagian('Ucapan pelanggan', l.ucapan || (l.kategori === 'Tanpa keberatan' ? 'Nggak ada keberatan, pemilik langsung mau.' : ''))}
         {l.fakta && (
-          <div className="adm-kartu" style={{ boxShadow: 'none', padding: 12, marginTop: 14, background: 'var(--kertas)' }}>
+          <div className="adm-kartu" style={{ padding: 12, marginTop: 14, background: 'var(--panel-2)' }}>
             <span className="adm-label" style={{ fontSize: 11 }}>
               Fakta dari produk (bank keberatan)
             </span>
@@ -431,7 +435,7 @@ export function Detail({ api, l, admin, onTutup, onUbah, onHapus }) {
         )}
         {besar && (
           <div className="adm-latar" style={{ zIndex: 60 }} onMouseDown={() => setBesar(null)} role="dialog" aria-label="Foto bukti">
-            <img src={besar} alt="Foto bukti kunjungan ukuran penuh" style={{ maxWidth: '95vw', maxHeight: '90vh', border: 'var(--garis)', background: 'var(--putih)' }} />
+            <img src={besar} alt="Foto bukti kunjungan ukuran penuh" style={{ maxWidth: '95vw', maxHeight: '90vh', border: 'var(--garis)', background: 'var(--panel)' }} />
           </div>
         )}
         {hapus && (
@@ -480,7 +484,7 @@ function ambilGps() {
 function LokasiGps({ gps, status, error, lama, onAmbil, toko }) {
   const titik = gps || lama;
   return (
-    <div className="adm-kartu" style={{ boxShadow: 'none', padding: 12, marginTop: 12 }} aria-live="polite">
+    <div className="adm-kartu" style={{ padding: 12, marginTop: 12 }} aria-live="polite">
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <span className="adm-label" style={{ fontSize: 11 }}>
           Lokasi GPS
@@ -661,7 +665,7 @@ export function FormLog({ api, awal, wajibGps, onTutup, onSelesai }) {
               Nempel ke kartu CRM yang lagi kamu buka.
             </p>
           ) : (
-            <div className="adm-kartu" style={{ boxShadow: 'none', padding: 12, marginTop: 10 }}>
+            <div className="adm-kartu" style={{ padding: 12, marginTop: 10 }}>
               <p style={{ margin: 0 }}>
                 <b>Toko baru.</b> <span className="adm-redup">Dibikinin kartu CRM baru atas namamu.</span>
               </p>
@@ -705,7 +709,7 @@ export function FormLog({ api, awal, wajibGps, onTutup, onSelesai }) {
           </div>
         )}
         {dipilih && !lainnya && !tanpa && (
-          <div className="adm-kartu" style={{ boxShadow: 'none', padding: 12, marginTop: 12, background: 'var(--kertas)' }}>
+          <div className="adm-kartu" style={{ padding: 12, marginTop: 12, background: 'var(--panel-2)' }}>
             <span className="adm-label" style={{ fontSize: 11 }}>
               Fakta buat ngejawab
             </span>
@@ -962,7 +966,7 @@ function LinkSaya({ api }) {
   if (!data) return <Memuat apa="link sales" />;
   if (!data.terhubung) {
     return (
-      <div className="adm-gagal" style={{ background: 'var(--kuning)', marginBottom: 14 }} role="status">
+      <div className="adm-gagal" style={{ background: 'var(--kuning-l)', marginBottom: 14 }} role="status">
         <div>
           <b>Link & kode sales kamu belum muncul.</b> Akunmu belum disambungin ke kode sales Warung Pintar. Minta admin buka Pengaturan, Pengguna &amp; tim, lalu pilih kode sales buat akunmu.
         </div>
@@ -982,7 +986,7 @@ function Toko({ api, sales }) {
   return (
     <>
       {!sales && (
-        <section className="adm-kartu" style={{ marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+        <section className="adm-alat">
           <label htmlFor="toko-akun" className="adm-label" style={{ fontSize: 11 }}>
             Akun sales
           </label>
@@ -1209,7 +1213,7 @@ function Bank({ api, sales, setPesan, onPakai }) {
   const draf = data.filter((k) => k.fakta.startsWith(DRAF)).length;
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+      <section className="adm-alat">
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari keberatan, fakta, contoh jawaban" aria-label="Cari di kamus contekan" style={{ flex: '1 1 220px', minWidth: 0, maxWidth: 'none' }} />
         <select value={kelompok} onChange={(e) => setKelompok(e.target.value)} aria-label="Filter kelompok">
           <option value="">Semua kelompok</option>
@@ -1257,7 +1261,7 @@ function Bank({ api, sales, setPesan, onPakai }) {
                     Juga sering diomongin: {k.variasi.split('\n').filter(Boolean).map((v) => `"${v}"`).join(', ')}
                   </p>
                 )}
-                <div style={{ borderTop: '1px solid #E4E4E7', marginTop: 12, paddingTop: 10 }}>
+                <div style={{ borderTop: '1px solid var(--tepi)', marginTop: 12, paddingTop: 10 }}>
                   <span className="adm-label" style={{ fontSize: 11 }}>
                     Fakta dari produk
                   </span>
@@ -1278,7 +1282,7 @@ function Bank({ api, sales, setPesan, onPakai }) {
                 )}
                 <div className="adm-tombol">
                   {k.aktif && (
-                    <button className="btn kecil utama" onClick={() => onPakai(k)}>
+                    <button className="btn kecil" onClick={() => onPakai(k)}>
                       Catat kunjungan dengan ini
                     </button>
                   )}
@@ -1429,7 +1433,7 @@ function Insight({ api, sales, versi }) {
   const persen = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '-');
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 14, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+      <section className="adm-alat">
         <label className="adm-redup" style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           Dari
           <input type="date" value={f.dari} max={f.sampai || hariIniWib()} onChange={(e) => setF((x) => ({ ...x, dari: e.target.value }))} />
@@ -1454,7 +1458,7 @@ function Insight({ api, sales, versi }) {
             <div style={{ marginTop: 10 }}>
               <BarHasil r={t} tinggi={22} />
             </div>
-            <ul className="adm-art-legenda" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: '6px 18px', marginTop: 10 }}>
+            <ul className="adm-hasil-legenda">
               {Object.entries(HASIL).map(([id, h]) => (
                 <li key={id}>
                   <i style={{ background: h.isi }} /> {h.pendek} <b className="p-num">{t[id]}</b>

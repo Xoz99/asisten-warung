@@ -81,32 +81,9 @@ function IsiKatalog({ api, tab }) {
 
   return (
     <>
-      <h1 className="sr-only">Katalog barang</h1>
-      <div className="kt-atas">
-        <div className="kt-angka">
-          <span>
-            <b className="p-num">{r ? r.aktif.toLocaleString('id-ID') : '…'}</b> aktif
-          </span>
-          <span className={r?.draf ? 'kt-perlu' : ''}>
-            <b className="p-num">{r ? r.draf : '…'}</b> draf perlu dicek
-          </span>
-          <span>
-            <b className="p-num">{r ? r.rokok : '…'}</b> rokok aktif
-          </span>
-          <button
-            type="button"
-            className={'kt-angka-tombol' + (f.foto === 'belum' ? ' on' : '')}
-            onClick={() => {
-              setF((x) => ({ ...x, foto: x.foto === 'belum' ? '' : 'belum' }));
-              setHalaman(1);
-              if (aktif !== 'aktif') window.location.hash = '#/katalog/aktif';
-            }}
-            title="Tampilkan barang aktif yang belum ada fotonya"
-          >
-            <b className="p-num">{r ? (r.tanpa_foto ?? 0).toLocaleString('id-ID') : '…'}</b> belum ada foto
-          </button>
-        </div>
-        <div className="adm-tombol" style={{ marginTop: 0 }}>
+      <header className="adm-kepala">
+        <h1 className="db-judul">Katalog barang</h1>
+        <div className="adm-tombol">
           <button className="btn" onClick={() => setModal({ jenis: 'impor' })}>
             Impor CSV
           </button>
@@ -114,11 +91,34 @@ function IsiKatalog({ api, tab }) {
             + Tambah barang
           </button>
         </div>
+      </header>
+      <Tabs daftar={TABS.map((t) => (t.id === 'draf' && r?.draf ? { ...t, nama: `${t.nama} · ${r.draf}` } : t))} aktif={aktif} href={(id) => `#/katalog/${id}`} />
+      <div className="kt-angka">
+        <span>
+          <b className="p-num">{r ? r.aktif.toLocaleString('id-ID') : '…'}</b> aktif
+        </span>
+        <span className={r?.draf ? 'kt-perlu' : ''}>
+          <b className="p-num">{r ? r.draf : '…'}</b> draf perlu dicek
+        </span>
+        <span>
+          <b className="p-num">{r ? r.rokok : '…'}</b> rokok aktif
+        </span>
+        <button
+          type="button"
+          className={'kt-angka-tombol' + (f.foto === 'belum' ? ' on' : '')}
+          onClick={() => {
+            setF((x) => ({ ...x, foto: x.foto === 'belum' ? '' : 'belum' }));
+            setHalaman(1);
+            if (aktif !== 'aktif') window.location.hash = '#/katalog/aktif';
+          }}
+          title="Tampilkan barang aktif yang belum ada fotonya"
+        >
+          <b className="p-num">{r ? (r.tanpa_foto ?? 0).toLocaleString('id-ID') : '…'}</b> belum ada foto
+        </button>
       </div>
-      <p className="adm-redup" style={{ margin: '0 0 12px' }}>
+      <p className="adm-redup" style={{ margin: 0, maxWidth: 760 }}>
         Barang di sini muncul di app Asisten Warung (Stok &gt; Ambil dari katalog) buat warung yang baru mulai. Draf belum tampil sampai disetujui. Barang yang diubah tim nggak ketimpa waktu impor ulang dari Open Food Facts.
       </p>
-      <Tabs daftar={TABS.map((t) => (t.id === 'draf' && r?.draf ? { ...t, nama: `${t.nama} · ${r.draf}` } : t))} aktif={aktif} href={(id) => `#/katalog/${id}`} />
       {pesan && (
         <p className={pesan.startsWith('Gagal') ? 'adm-error' : 'adm-ok'} role="status">
           {pesan}

@@ -12,7 +12,7 @@ import KontrolKamera from '../components/KontrolKamera.jsx';
 import { ambilEmbedding } from '../lib/visualScan';
 import { useModelVisual } from '../lib/useModelVisual';
 import { mulaiScanBarcode } from '../lib/barcodeScan';
-import { ambilDeskriptorWajah, gambarDariDataUrl, panaskanModelWajah } from '../lib/wajah';
+import { ambilDeskriptorWajah, gambarDariDataUrl, panaskanModelWajah, siapkanWajahDiLatar } from '../lib/wajah';
 import { perbaruiWajahLama, perluPerbaruiWajah } from '../lib/wajahLama';
 import { buatPengumpulSampel, layakDitampilkan } from '../lib/sampelWajah';
 import SheetStruk from '../components/SheetStruk.jsx';
@@ -83,7 +83,7 @@ function kelompokkanBuatPilih(items, ambilGrup) {
 }
 
 export default function Catat() {
-  const { S, cart, tambah, kurang, totalCart, pelangganTerpilih, setPelangganTerpilih, dispatch, openLunas, openOk, kosongkanCart, setPelangganFormOpen, toast, targetSetoran, setTargetSetoran } =
+  const { S, screen, cart, tambah, kurang, totalCart, pelangganTerpilih, setPelangganTerpilih, dispatch, openLunas, openOk, kosongkanCart, setPelangganFormOpen, toast, targetSetoran, setTargetSetoran } =
     useApp();
 
   // Target setoran harian (lihat blok "total" di bawah) - datang dari context, bukan state lokal,
@@ -108,6 +108,15 @@ export default function Catat() {
   const [strukData, setStrukData] = useState(null);
   const [flashId, setFlashId] = useState(null);
   const [idSeringPagi, setIdSeringPagi] = useState(null); // null = belum kemuat; [] = kemuat tapi kosong (belum ada histori jam pagi)
+
+  // Jeda sebentar biar nggak rebutan sama animasi pindah layar. Warung yang belum daftarin wajah siapa pun dilewat.
+  const adaWajah = S.pelanggan.some((p) => p.punyaWajah);
+  const diCatat = screen === 's-catat';
+  useEffect(() => {
+    if (!diCatat || !adaWajah) return;
+    const t = setTimeout(siapkanWajahDiLatar, 1200);
+    return () => clearTimeout(t);
+  }, [diCatat, adaWajah]);
 
   const produkById = Object.fromEntries(S.produk.map((p) => [p.id, p]));
   const cartIds = Object.keys(cart);
@@ -231,17 +240,16 @@ export default function Catat() {
         <p className="p-sub">Sebut barangnya, atau tap tombol di bawah</p>
       </div>
 
-      <div className="ai-row">
-        <button className="mic-big" onClick={bukaVoice}>
-          <span className="ic">
+      <div className="kasir">
+      <div className="aksi-utama aksi-4">
+        <button className="suara" onClick={bukaVoice}>
             <svg viewBox="0 0 24 24">
               <rect x="9" y="3" width="6" height="11" rx="3" />
               <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3" />
             </svg>
-          </span>
           Sebut barang
         </button>
-        <button className="kotak-btn" title="Foto barang" onClick={() => setVisualOpen(true)}>
+        <button onClick={() => setVisualOpen(true)}>
           <svg viewBox="0 0 24 24">
             <path d="M2 4v16" strokeWidth="1.4" />
             <path d="M4.4 4v16" strokeWidth="0.9" />
@@ -253,8 +261,9 @@ export default function Catat() {
             <path d="M18.6 4v16" strokeWidth="1.6" />
             <path d="M20.8 4v16" strokeWidth="0.9" />
           </svg>
+          Foto barang
         </button>
-        <button className="kotak-btn" title="Kenal wajah" onClick={() => setWajahOpen(true)}>
+        <button onClick={() => setWajahOpen(true)}>
           <svg viewBox="0 0 24 24">
             <path d="M2 6.5V4A1.5 1.5 0 0 1 3.5 2.5H6" />
             <path d="M18 2.5h2.5A1.5 1.5 0 0 1 22 4v2.5" />
@@ -265,16 +274,18 @@ export default function Catat() {
             <path d="M9.3 15.8c.2 2.4-.8 4-2.7 5" />
             <path d="M14.7 15.8c-.2 2.4.8 4 2.7 5" />
           </svg>
+          Kenal wajah
         </button>
         {/* Fallback kalau suara/kamera/AI di atas semuanya nggak bisa dipakai (mic ditolak, kamera
             error, model gagal kemuat, dll) - cari nama barang manual terus tap buat masukin
             keranjang. Nggak nyandar ke mic/kamera/API luar sama sekali, jadi INI yang paling nggak
             mungkin ikut error bareng yang lain. */}
-        <button className="kotak-btn" title="Cari manual" onClick={() => setCariOpen(true)}>
+        <button onClick={() => setCariOpen(true)}>
           <svg viewBox="0 0 24 24">
             <circle cx="11" cy="11" r="6.2" />
             <path d="m15.6 15.6 4.4 4.4" />
           </svg>
+          Cari manual
         </button>
       </div>
 
@@ -283,62 +294,7 @@ export default function Catat() {
           bukan ngetik 100rb gelondongan - biar LABA & STOK tetap kehitung bener (dua hal yang
           justru jadi inti Laporan untung rugi & sisa stok). Angkanya cuma alat bantu hitung di
           layar, NGGAK ikut kesimpen ke transaksi. */}
-      <div className="total">
-        <p className="t">
-          Total belanja pembeli
-          {/* marginTop DIMATIKAN: .linkkecil defaultnya punya margin-top 26px (buat link yang berdiri
-              sendiri di bawah form). Di sini dia nempel di baris judul, jadi margin itu bikin
-              tombolnya turun & kelihatan nggak sebaris sama "Total belanja pembeli". */}
-          <button
-            className="linkkecil"
-            style={{ width: 'auto', flex: '0 0 auto', margin: 0 }}
-            onClick={() => setTargetOpen(true)}
-          >
-            {target > 0 ? 'ubah target' : 'pasang target'}
-          </button>
-        </p>
-        {/* SELALU total keranjang, jangan akumulasi harian. Tugas utama angka ini ngasih tau
-            PEMBELI harus bayar berapa - sempat diganti jadi terkumpul-hari-ini, dan itu ngerusak
-            fungsi pokoknya. Progress target cukup di baris kecil di bawah. */}
-        <p className="n p-num">{rupiah(totalCart)}</p>
-        {target > 0 && (
-          <>
-            <div
-              style={{
-                height: 6, borderRadius: 99, background: 'rgba(255,255,255,.18)',
-                marginTop: 10, overflow: 'hidden',
-              }}
-            >
-              <div
-                style={{
-                  height: '100%',
-                  width: Math.min(100, (terkumpul / target) * 100) + '%',
-                  background: terkumpul >= target ? '#4ade80' : 'var(--brand)',
-                  transition: 'width .2s',
-                }}
-              />
-            </div>
-            <p className="t" style={{ marginTop: 8 }}>
-              {terkumpul >= target ? (
-                <>Target {rupiah(target)} tercapai - lebih {rupiah(terkumpul - target)}</>
-              ) : (
-                <>Kurang {rupiah(target - terkumpul)} dari target {rupiah(target)}</>
-              )}
-            </p>
-          </>
-        )}
-      </div>
-      {targetOpen && (
-        <SheetTarget
-          awal={target}
-          onSimpan={(n) => {
-            setTarget(n);
-            setTargetOpen(false);
-          }}
-          onClose={() => setTargetOpen(false)}
-        />
-      )}
-
+      <div className="kasir-nota">
       {pelangganTerpilih && (
         <div className="card">
           <div className="row">
@@ -355,9 +311,53 @@ export default function Catat() {
           </div>
         </div>
       )}
-
-      <p className="p-sec">Di keranjang</p>
-      <div className="card">
+      <section className="panel-beranda keranjang">
+          <p className="t">
+            Total belanja pembeli
+            {/* marginTop DIMATIKAN: .linkkecil defaultnya punya margin-top 26px (buat link yang berdiri
+                sendiri di bawah form). Di sini dia nempel di baris judul, jadi margin itu bikin
+                tombolnya turun & kelihatan nggak sebaris sama "Total belanja pembeli". */}
+            <button
+              className="linkkecil"
+              style={{ width: 'auto', flex: '0 0 auto', margin: 0 }}
+              onClick={() => setTargetOpen(true)}
+            >
+              {target > 0 ? 'ubah target' : 'pasang target'}
+            </button>
+          </p>
+      <div className="jumlah">
+        {/* SELALU total keranjang, jangan akumulasi harian. Tugas utama angka ini ngasih tau
+            PEMBELI harus bayar berapa - sempat diganti jadi terkumpul-hari-ini, dan itu ngerusak
+            fungsi pokoknya. Progress target cukup di baris kecil di bawah. */}
+        <p className="n p-num">{rupiah(totalCart)}</p>
+        {target > 0 && (
+          <>
+            <div
+              style={{
+                height: 6, borderRadius: 99, background: 'var(--garis)',
+                marginTop: 10, overflow: 'hidden',
+              }}
+            >
+              <div
+                style={{
+                  height: '100%',
+                  width: Math.min(100, (terkumpul / target) * 100) + '%',
+                  background: terkumpul >= target ? 'var(--untung)' : 'var(--aksen)',
+                  transition: 'width .2s',
+                }}
+              />
+            </div>
+            <p className="t" style={{ marginTop: 8 }}>
+              {terkumpul >= target ? (
+                <>Target {rupiah(target)} tercapai - lebih {rupiah(terkumpul - target)}</>
+              ) : (
+                <>Kurang {rupiah(target - terkumpul)} dari target {rupiah(target)}</>
+              )}
+            </p>
+          </>
+        )}
+      </div>
+        <div className="isi-keranjang">
         {cartIds.length === 0 && (
           <div className="kosong">
             Belum ada barang.
@@ -386,10 +386,24 @@ export default function Catat() {
             </div>
           );
         })}
-      </div>
+        </div>
+      </section>
+      {targetOpen && (
+        <SheetTarget
+          awal={target}
+          onSimpan={(n) => {
+            setTarget(n);
+            setTargetOpen(false);
+          }}
+          onClose={() => setTargetOpen(false)}
+        />
+      )}
 
+
+      </div>
+      <div className="kasir-pilih">
       <p className="p-sec">Sering dibeli pagi</p>
-      <div className="grid3">
+      <div className="grid3 cepat">
         {produkSeringPagi.map((p) => (
           <button key={p.id} className={'chip' + (flashId === p.id ? ' flash' : '')} onClick={() => chipTap(p.id)}>
             <ProductIcon id={p.id} foto={p.foto} />
@@ -398,7 +412,8 @@ export default function Catat() {
         ))}
       </div>
 
-      <div className="actions">
+      </div>
+      <div className={'actions aksi-bayar' + (cartIds.length ? ' nempel' : '')}>
         <button
           className="btn"
           disabled={!cartIds.length}
@@ -414,6 +429,7 @@ export default function Catat() {
         <button className="btn utama" disabled={!cartIds.length} onClick={bayar}>
           Selesai, dibayar
         </button>
+      </div>
       </div>
 
       {voiceOpen && (
@@ -450,7 +466,7 @@ export default function Catat() {
 // tap berkali-kali buat masukin banyak barang manual sekaligus (skenario "semua eror, kudu manual"
 // biasanya emang butuh masukin lebih dari 1 barang), tutupnya lewat tombol "Selesai" sendiri.
 function SheetCariManual({ onClose }) {
-  const { S, tambah } = useApp();
+  const { S, tambah, cart } = useApp();
   const [cari, setCari] = useState('');
   const [grupTerbuka, setGrupTerbuka] = useState(null); // grup mana yang lagi kebuka pickernya (accordion)
   const q = cari.trim().toLowerCase();
@@ -462,9 +478,17 @@ function SheetCariManual({ onClose }) {
     setGrupTerbuka(null);
   };
 
+  // Sheet ini sengaja nggak nutup tiap tap, jadi jumlah yang udah masuk harus kelihatan di barisnya.
+  const penanda = (p) =>
+    cart[p.id] ? (
+      <span className="jml-cart p-num" aria-label={`${cart[p.id]} di keranjang`}>{cart[p.id]}×</span>
+    ) : bisaDijual(p) ? (
+      <span className="jml-cart tambah" aria-hidden="true">+</span>
+    ) : null;
+
   return (
     <div className="sheet show">
-      <div className="panel">
+      <div className="panel cari-manual">
         <h3>Cari barang manual</h3>
         <div className="cari" style={{ marginTop: 14 }}>
           <svg viewBox="0 0 24 24">
@@ -480,7 +504,7 @@ function SheetCariManual({ onClose }) {
             </button>
           )}
         </div>
-        <div style={{ marginTop: 12, maxHeight: '50vh', overflowY: 'auto' }}>
+        <div className="daftar-cari">
           {baris.length === 0 && <div className="kosong">Nggak ada barang cocok "{escapeHtml(cari)}"</div>}
           {baris.map((row) =>
             row.tipe === 'satu' ? (
@@ -490,6 +514,7 @@ function SheetCariManual({ onClose }) {
                   <div className="nama">{row.item.nama}</div>
                   <div className="tgl">{bisaDijual(row.item) ? `${rupiah(row.item.harga)} · sisa ${row.item.stok}` : `Belum bisa dijual · ${belumDiatur(row.item)}`}</div>
                 </div>
+                {penanda(row.item)}
               </button>
             ) : (
               <div key={row.grup}>
@@ -513,6 +538,7 @@ function SheetCariManual({ onClose }) {
                           <div className="nama">{p.nama}</div>
                           <div className="tgl">{bisaDijual(p) ? `${rupiah(p.harga)} · sisa ${p.stok}` : `Belum bisa dijual · ${belumDiatur(p)}`}</div>
                         </div>
+                        {penanda(p)}
                       </button>
                     ))}
                   </div>
@@ -1292,7 +1318,8 @@ function SheetVisual({ onClose }) {
 // jalan di browser) ekstrak descriptor wajah, dicocokkan ke pelanggan yang sudah didaftarkan
 // fotonya (lewat POST /api/wajah/identifikasi, cosine similarity di backend). Auto nyoba tiap
 // ~1.2 detik selagi kamera nyala — nggak perlu tap tombol, sesuai niatnya "otomatis" di PRD.
-const MAKS_PERCOBAAN_WAJAH = 10;
+// Yang dibatasi frame yang ADA wajahnya - frame kosong (HP belum diarahin) nggak ngabisin jatah, cukup batas waktu.
+const MAKS_WAJAH_KEBACA = 10;
 const BATAS_CARI_WAJAH_MS = 20000; // lewat segini (& udah >= 3 percobaan) -> tampilkan 'nggak ketemu'
 
 const KUNCI_KAMERA_WAJAH = 'warungpintar_kamera_wajah';
@@ -1376,6 +1403,7 @@ function SheetWajah({ onClose, onTambahBaru }) {
   useEffect(() => {
     let batal = false;
     let percobaan = 0;
+    let wajahKebaca = 0; // frame yang ada wajahnya & udah ditanyain ke server
     let timer;
     let mulaiCari = Date.now();
     // Descriptor beberapa frame dirata-rata sebelum dicocokkan (lihat lib/sampelWajah.js) - satu frame sendirian
@@ -1386,13 +1414,16 @@ function SheetWajah({ onClose, onTambahBaru }) {
       if (batal) return;
       percobaan++;
       const mulai = performance.now();
+      let lamaDeteksi = 0;
       try {
         // `cepat: true` - sumbernya video yang di-loop, bukan foto sekali jepret (lihat
         // penjelasan panjangnya di lib/wajah.js). Frame berikutnya toh dateng lagi sebentar lagi.
         const descriptor = await ambilDeskriptorWajah(videoRef.current, { cepat: true });
+        lamaDeteksi = performance.now() - mulai;
         if (batal) return;
         setWajahKedeteksi(Boolean(descriptor));
         if (descriptor) {
+          wajahKebaca++;
           const { rata, jumlah } = pengumpul.tambah(descriptor);
           wajahTerakhirRef.current = rata;
           const hasil = await api.wajah.identifikasi(rata);
@@ -1428,18 +1459,13 @@ function SheetWajah({ onClose, onTambahBaru }) {
       // Nyerah berdasar WAKTU juga, bukan cuma jumlah percobaan. Di HP lambat 1 deteksi bisa ~2 detik,
       // jadi 10 percobaan = ~30 detik nyangkut di "Mengenali wajah..." tanpa tanda apa-apa - itu yang
       // kerasa "ngestack". Minimal 3 percobaan biar HP lambat tetap dapet kesempatan.
-      if (percobaan >= MAKS_PERCOBAAN_WAJAH || (percobaan >= 3 && Date.now() - mulaiCari >= BATAS_CARI_WAJAH_MS)) {
+      if (wajahKebaca >= MAKS_WAJAH_KEBACA || (percobaan >= 3 && Date.now() - mulaiCari >= BATAS_CARI_WAJAH_MS)) {
         setState('tidak-ketemu');
       } else {
-        // Jeda minimal 2x lama deteksi barusan (paling cepat 700ms). Diukur: 1 deteksi face-api
-        // makan ~2,2 detik di CPU yang dilambatin kayak HP kelas menengah - SAMA AJA di 1920x1080
-        // maupun 320x180, karena face-api ngecilin gambarnya sendiri. Dulu jedanya tetap 700ms, jadi
-        // deteksi berikutnya langsung nyambung & layar macet 66% selama sheet kebuka. Sekarang HP
-        // lambat otomatis dapet jeda lebih panjang, main thread-nya kebagian napas buat gambar layar.
-        const lama = performance.now() - mulai;
+        // Deteksinya jalan di worker, jadi jedanya cukup buat napas GPU HP. Yang dihitung lama DETEKSI doang -
+        // dulu waktu nunggu server ikut dikali dua, jadi sinyal jelek bikin kamera makin lama diem.
         setPercobaanWajah(percobaan);
-        // Lagi nunggu konfirmasi frame kedua - dipercepat, orangnya masih di depan kamera.
-        timer = setTimeout(cobaKenali, pengumpul.jumlah ? Math.max(300, lama) : Math.max(700, lama * 2));
+        timer = setTimeout(cobaKenali, pengumpul.jumlah ? 200 : Math.max(300, lamaDeteksi / 2));
       }
     };
 

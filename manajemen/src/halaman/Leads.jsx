@@ -15,8 +15,16 @@ export default function Leads({ api, apiProduk, produkWp, tab }) {
   const tabs = <Tabs daftar={TABS} aktif={aktif} href={(id) => `#/leads/${id}`} />;
   return (
     <>
-      <h1 className="sr-only">Leads Management</h1>
-      {aktif === 'crm' ? <LeadsCrm api={api} tabs={tabs} /> : tabs}
+      {aktif === 'crm' ? (
+        <LeadsCrm api={api} tabs={tabs} />
+      ) : (
+        <>
+          <header className="adm-kepala">
+            <h1 className="db-judul">Leads Management</h1>
+          </header>
+          {tabs}
+        </>
+      )}
       {aktif === 'warung' && (apiProduk ? <PelangganWp api={apiProduk} /> : <ProdukMati />)}
       {aktif === 'sales' && (apiProduk ? <Sales api={apiProduk} produk={produkWp} /> : <ProdukMati />)}
     </>

@@ -40,7 +40,7 @@ const CHAT_LOG_MAKS = 60; // batasin biar localStorage-nya nggak numpuk tak terb
 let idCounter = 0;
 const idBaru = () => `${Date.now()}-${idCounter++}`;
 
-const SAPAAN_AWAL = () => ({ id: idBaru(), who: 'bot', html: 'Pagi. Ada yang mau ditanya soal warung?' });
+const SAPAAN_AWAL = () => ({ id: idBaru(), who: 'bot', html: 'Ada yang mau ditanya soal warung?' });
 
 // Contoh pertanyaan yang muncul sebagai chip di atas kotak ketik selama obrolannya masih baru
 // (lihat .chip-tanya di index.css buat alasan penempatannya). Urutannya disengaja: 2 pertanyaan
@@ -48,11 +48,8 @@ const SAPAAN_AWAL = () => ({ id: idBaru(), who: 'bot', html: 'Pagi. Ada yang mau
 // terakhir ini justru fitur yang paling nggak ketebak: nggak ada di layar mana pun kalau nggak
 // dicontohin, orang nyangkanya Mang AI cuma bisa jawab-jawab doang.
 const CONTOH_TANYA = [
-  'Untung hari ini berapa?',
-  'Stok apa yang mau habis?',
-  'Barang paling laris apa?',
-  'Catat penjualan hari ini 900rb',
-  'Catat modal belanja 250rb',
+  { judul: 'Coba tanya', isi: ['Untung hari ini berapa?', 'Stok apa yang mau habis?', 'Barang paling laris apa?'] },
+  { judul: 'Atau suruh nyatat', isi: ['Catat penjualan hari ini 900rb', 'Catat modal belanja 250rb'] },
 ];
 
 // Ketik salah satu dari ini (persis, nggak perlu embel-embel) buat bersihin riwayat obrolan Mang AI
@@ -130,21 +127,17 @@ export default function Chat() {
     // fixed di bawah). Bug ketutupnya dulu bukan dari pola panel ini - itu dari target scroll-otomatis
     // yang salah (lihat useEffect di TanyaAI), udah dibenerin di situ tanpa perlu buang panelnya.
     <div className={'chat-page' + (tab === 'ai' ? ' chat-page--ai' : '')}>
-      <div className="seg-tanya">
-        <button className={tab === 'ai' ? 'on' : ''} onClick={() => setTab('ai')}>
-          <img src={mangWarungImg} alt="" style={{ width: 18, height: 18, objectFit: 'contain', verticalAlign: -4, marginRight: 6 }} />
-          Mang AI
-        </button>
-        <button className={tab === 'komunitas' ? 'on' : ''} onClick={() => setTab('komunitas')}>
-          <svg viewBox="0 0 24 24" width="16" height="16" style={{ verticalAlign: -3, marginRight: 6 }}>
-            <circle cx="8.5" cy="8" r="3" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M3 18c1-3 3-4.5 5.5-4.5S13 15 14 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="16.5" cy="9" r="2.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M15 13.3c2-.3 4 .7 5 3.2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          Komunitas
-          {notifKomunitas > 0 && <span className="seg-notif">{notifKomunitas > 9 ? '9+' : notifKomunitas}</span>}
-        </button>
+      <div className="kepala-tanya">
+        <p className="p-h1">Tanya</p>
+        <div className="seg-mini" role="group" aria-label="Tanya ke siapa">
+          <button className={tab === 'ai' ? 'on' : ''} aria-pressed={tab === 'ai'} onClick={() => setTab('ai')}>
+            Mang AI
+          </button>
+          <button className={tab === 'komunitas' ? 'on' : ''} aria-pressed={tab === 'komunitas'} onClick={() => setTab('komunitas')}>
+            Komunitas
+            {notifKomunitas > 0 && <span className="seg-notif">{notifKomunitas > 9 ? '9+' : notifKomunitas}</span>}
+          </button>
+        </div>
       </div>
       {tab === 'ai' ? <TanyaAI /> : <Komunitas />}
     </div>
@@ -352,7 +345,8 @@ function TanyaAI() {
   // langsung nggak punya ambiguitas begitu - selalu ke paling bawah.
   useEffect(() => {
     const el = logRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    // layar sambutan (belum ada obrolan) mulai dari atas, biar kenalannya nggak kegulung di HP pendek
+    if (el) el.scrollTop = log.length <= 1 && !typing ? 0 : el.scrollHeight;
   }, [log, typing]);
 
   // Jawabannya dihitung di BACKEND (lihat asisten.routes.js) - query langsung ke database
@@ -525,19 +519,23 @@ function TanyaAI() {
       <div className="chat-log" ref={logRef}>
         {baruMulai && (
           <div className="sambutan">
-            <img src={mangWarungImg} alt="" />
-            <h2>Mang Warung</h2>
-            <p className="p-sub">
-              Tanya soal untung, stok, atau kasbon warungmu. Bisa juga nyuruh nyatat - ketik atau
-              tap tombol mic di bawah.
-            </p>
-            <div className="chip-tanya">
-              {CONTOH_TANYA.map((t) => (
-                <button key={t} type="button" onClick={() => tanya(t)}>
-                  {t}
-                </button>
-              ))}
+            <div className="sambutan-kenalan">
+              <img src={mangWarungImg} alt="" />
+              <div>
+                <h2>Mau tanya apa?</h2>
+                <p>Mang AI baca data warungmu: untung, stok, sampai kasbon.</p>
+              </div>
             </div>
+            {CONTOH_TANYA.map((k) => (
+              <section key={k.judul} className="contoh-tanya">
+                <h3>{k.judul}</h3>
+                {k.isi.map((t) => (
+                  <button key={t} type="button" onClick={() => tanya(t)}>
+                    {t}
+                  </button>
+                ))}
+              </section>
+            ))}
           </div>
         )}
         {!baruMulai &&
@@ -600,7 +598,6 @@ function TanyaAI() {
                       onClick={() => (sr.jenis === 'buka' ? goTo(sr.layar) : tanya(sr.label))}
                     >
                       {sr.label}
-                      {sr.jenis === 'buka' ? ' \u203a' : ''}
                     </button>
                   ))}
                 </div>
@@ -709,32 +706,34 @@ function TanyaAI() {
       {fotoMenuOpen && (
         <Sheet center mid>
           <h3>Kirim foto apa?</h3>
-          <button
-            className="btn utama brand"
-            style={{ width: '100%', marginTop: 16 }}
-            onClick={() => {
-              setFotoMenuOpen(false);
-              setKameraNotaOpen(true);
-            }}
-          >
-            <Ikon nama="nota" /> Foto nota belanja
-          </button>
-          <p style={{ fontSize: 12, opacity: 0.6, textAlign: 'center', margin: '6px 0 0' }}>
-            Baca banyak barang sekaligus dari struk, langsung ke stok
-          </p>
-          <button
-            className="btn utama"
-            style={{ width: '100%', marginTop: 16 }}
-            onClick={() => {
-              setFotoMenuOpen(false);
-              inputFotoRef.current?.click();
-            }}
-          >
-            <Ikon nama="label" /> Foto barang
-          </button>
-          <p style={{ fontSize: 12, opacity: 0.6, textAlign: 'center', margin: '6px 0 0' }}>
-            Misal foto 1 barang buat ditanyain/ditambahin ke katalog
-          </p>
+          <div className="pilih-foto">
+            <button
+              type="button"
+              onClick={() => {
+                setFotoMenuOpen(false);
+                setKameraNotaOpen(true);
+              }}
+            >
+              <Ikon nama="nota" />
+              <span>
+                <b>Nota belanja</b>
+                <small>Banyak barang sekaligus, langsung masuk stok</small>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setFotoMenuOpen(false);
+                inputFotoRef.current?.click();
+              }}
+            >
+              <Ikon nama="label" />
+              <span>
+                <b>Satu barang</b>
+                <small>Buat ditanyain atau ditambahin ke stok</small>
+              </span>
+            </button>
+          </div>
           <button className="btn" style={{ width: '100%', marginTop: 16 }} onClick={() => setFotoMenuOpen(false)}>
             Batal
           </button>
@@ -1798,6 +1797,7 @@ function Komunitas() {
 
   const postDetail = feed?.find((p) => p.id === komentarBuka) || null;
   const daftarKomentar = postDetail ? komentarMap[postDetail.id] : null;
+  const namaSuka = (postDetail && sukaMap[postDetail.id]?.slice(0, 2)) || [];
 
   // Kelompokkan komentar rata (dari API) jadi POHON 1 tingkat - komentar root (balas_ke null) tiap
   // satu bawa daftar balesannya sendiri (balas_ke === id root itu). Server udah nge-ratain balesan-
@@ -1859,9 +1859,10 @@ function Komunitas() {
             {post.foto_url && <img className="post-foto" src={post.foto_url} alt="" loading="lazy" />}
 
             <div className="post-meta">
-              <span>{post.jumlah_komentar} komentar</span>
               <button
                 className={'aksi' + (post.disukai ? ' suka-on' : '')}
+                aria-label={`Suka, ${post.jumlah_suka}`}
+                aria-pressed={!!post.disukai}
                 onClick={(e) => {
                   e.stopPropagation();
                   toggleSuka(post);
@@ -1869,10 +1870,12 @@ function Komunitas() {
               >
                 <IkonSuka aktif={post.disukai} /> {post.jumlah_suka}
               </button>
-              {/* Kartu-nya sendiri sekarang udah bisa diklik buat buka detail (kaya tap post di
-                  Facebook) - tombol ini dibiarin ada juga sebagai affordance yang lebih eksplisit,
-                  bukan lagi satu-satunya jalan buka sheet detail. */}
-              <span className="lihat">Lihat detail →</span>
+              <button className="aksi">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 5.8h16v10.4h-8.6L7 20v-3.8H4z" />
+                </svg>
+                {+post.jumlah_komentar ? `${post.jumlah_komentar} jawaban` : 'Jawab'}
+              </button>
             </div>
           </article>
   );
@@ -1893,6 +1896,7 @@ function Komunitas() {
           nggak perlu daftar sebagai screen `s-*` terpisah di PhoneShell. */}
       {!postDetail && !profilBuka && (
       <div className="komunitas-feed">
+      <div className="kom-atas">
       <div className="kom-cari">
         <svg viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="6.5" />
@@ -1904,7 +1908,7 @@ function Komunitas() {
             setCari(e.target.value);
             if (e.target.value.trim().length < 2) setHasilCari(null);
           }}
-          placeholder="Cari warung atau postingan…"
+          placeholder="Cari di komunitas…"
           aria-label="Cari warung atau postingan"
         />
         {cari && (
@@ -1913,22 +1917,6 @@ function Komunitas() {
           </button>
         )}
       </div>
-      {!sedangCari && feed?.length > 0 && (
-        <div className="tabs">
-          {FILTER_TABS.map((f) => (
-            <button key={f} className={'tab' + (filter === f ? ' act' : '')} onClick={() => setFilter(f)}>
-              {labelFilter(f)}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Tombol biasa (bukan FAB ngambang) - nav bar udah punya FAB "Catat" sendiri di zona
-          bawah yang sama, jadi tombol tambah postingan taruh di alur feed aja biar nggak numpuk. */}
-      <div className="kom-atas">
-        <button type="button" className="btn utama brand" style={{ flex: 1 }} onClick={() => setKomposerBuka(true)}>
-          + Tanya ke komunitas
-        </button>
         {/* Lonceng notifikasi: komentar di postingan sendiri & balasan ke komentar sendiri */}
         <button type="button" className="kom-lonceng" onClick={bukaNotif} aria-label="Notifikasi">
           <svg viewBox="0 0 24 24">
@@ -1941,6 +1929,23 @@ function Komunitas() {
           <span className="bulat">{inisial(authWarung?.nama || '')}</span>
         </button>
       </div>
+
+      {!sedangCari && (
+        <button type="button" className="kom-ajak" onClick={() => setKomposerBuka(true)}>
+          <span className="bulat">{inisial(authWarung?.nama || '')}</span>
+          Tanya ke sesama warung…
+        </button>
+      )}
+
+      {!sedangCari && feed?.length > 0 && (
+        <div className="tabs">
+          {FILTER_TABS.map((f) => (
+            <button key={f} className={'tab' + (filter === f ? ' act' : '')} onClick={() => setFilter(f)}>
+              {labelFilter(f)}
+            </button>
+          ))}
+        </div>
+      )}
 
       {sedangCari && (
         <div className="kom-hasil">
@@ -2013,8 +2018,10 @@ function Komunitas() {
       {!postDetail && profilBuka && (
         <div className="diskusi">
           <div className="diskusi-atas">
-            <button className="btn kecil" onClick={tutupProfil}>
-              ‹ Kembali
+            <button type="button" onClick={tutupProfil} aria-label="Kembali">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.5 5.5 8 12l6.5 6.5" />
+              </svg>
             </button>
             <b>Profil</b>
           </div>
@@ -2074,7 +2081,7 @@ function Komunitas() {
       {komposerBuka && (
         <Sheet>
           <div className="between">
-            <h3 style={{ fontSize: 20 }}>Nanya ke komunitas</h3>
+            <h3>Tanya ke sesama warung</h3>
             <button className="hapus-mini" onClick={() => setKomposerBuka(false)} aria-label="Tutup">
               ×
             </button>
@@ -2106,7 +2113,7 @@ function Komunitas() {
             </label>
             <input
               type="text"
-              placeholder="Nanya ke sesama juragan…"
+              placeholder="Mau tanya atau cerita apa?"
               value={draf}
               onChange={(e) => setDraf(e.target.value)}
               disabled={kirimLoading}
@@ -2128,8 +2135,10 @@ function Komunitas() {
       {postDetail && (
         <div className="diskusi">
           <div className="diskusi-atas">
-            <button className="btn kecil" onClick={tutupDetail}>
-              ‹ Kembali
+            <button type="button" onClick={tutupDetail} aria-label="Kembali">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14.5 5.5 8 12l6.5 6.5" />
+              </svg>
             </button>
             <b>Diskusi</b>
           </div>
@@ -2166,28 +2175,16 @@ function Komunitas() {
               <button className={'aksi' + (postDetail.disukai ? ' suka-on' : '')} onClick={() => toggleSuka(postDetail)}>
                 <IkonSuka aktif={postDetail.disukai} /> {postDetail.jumlah_suka}
               </button>
-              <span className="diskusi-jml">{postDetail.jumlah_komentar} jawaban</span>
-            </div>
-
-            {/* Badge "disukai oleh..." ala Facebook - avatar bertumpuk + nama, muncul cuma di sini
-                (bukan di kartu feed) biar feednya tetep ringkas. */}
-            {sukaMap[postDetail.id]?.length > 0 && (
-              <div className="suka-row">
-                <div className="suka-badges">
-                  {sukaMap[postDetail.id].slice(0, 3).map((nama, i) => (
-                    <div key={i} className="suka-avatar">
-                      {inisial(nama)}
-                    </div>
-                  ))}
-                </div>
+              {namaSuka.length > 0 && (
                 <span className="suka-teks">
-                  Disukai {sukaMap[postDetail.id].slice(0, 3).join(', ')}
-                  {postDetail.jumlah_suka > 3 ? ` dan ${postDetail.jumlah_suka - 3} lainnya` : ''}
+                  Disukai {namaSuka.join(', ')}
+                  {postDetail.jumlah_suka > namaSuka.length ? ` dan ${postDetail.jumlah_suka - namaSuka.length} lainnya` : ''}
                 </span>
-              </div>
-            )}
+              )}
+            </div>
           </article>
 
+          <section className="jawaban">
           {pohonKomentar.length > 0 && <p className="diskusi-judul">{daftarKomentar?.length || pohonKomentar.length} jawaban</p>}
           {pohonKomentar.length > 0 && (
             <div className="kom-list">
@@ -2260,6 +2257,7 @@ function Komunitas() {
             </div>
           )}
           {daftarKomentar && !daftarKomentar.length && <div className="kom-kosong">Belum ada jawaban. Jadi yang pertama jawab!</div>}
+          </section>
           {/* Form komentar BARU (bukan balesan) - disembunyiin selagi lagi mode "Balas" (form inline di atas yang
               jadi fokusnya, biar nggak ada 2 kotak ketik keliatan bareng). Nggak autoFocus lagi: di HP keyboard
               langsung nongol pas buka diskusi & nutupin post yang mau dibaca. */}

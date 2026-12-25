@@ -60,6 +60,44 @@ const NAV = [
   },
 ];
 
+// Di layar lebar tempatnya cukup: halaman yang di HP ada di balik "Lainnya" langsung kelihatan di sidebar.
+const MENU_LEBAR = [
+  { ...NAV.find((n) => n.fab) },
+  NAV.find((n) => n.id === 's-home'),
+  NAV.find((n) => n.id === 's-stok'),
+  {
+    id: 's-laporan',
+    label: 'Laporan',
+    icon: (
+      <svg viewBox="0 0 24 24">
+        <path d="M4 19V5M4 19h16M8.5 16v-4.5M12.8 16V7.5M17 16v-6" />
+      </svg>
+    ),
+  },
+  {
+    id: 's-pelanggan',
+    label: 'Pelanggan',
+    icon: (
+      <svg viewBox="0 0 24 24">
+        <circle className="fillme" cx="12" cy="8.2" r="3.7" />
+        <path className="fillme" d="M4.8 20c.6-3.7 3.4-5.6 7.2-5.6s6.6 1.9 7.2 5.6z" />
+      </svg>
+    ),
+  },
+  {
+    id: 's-riwayat',
+    label: 'Riwayat jaga',
+    icon: (
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.3" />
+        <path d="M12 7.3V12l3.2 2" />
+      </svg>
+    ),
+  },
+  NAV.find((n) => n.id === 's-chat'),
+  NAV.find((n) => n.id === 's-lainnya'),
+];
+
 // Sidebar desktop bisa dilipat jadi baris ikon aja; pilihannya diingat per browser. Di HP tetap nav bawah.
 const KUNCI_LIPAT = 'aw_sidebar_lipat';
 function useLipatSidebar() {
@@ -195,14 +233,14 @@ export default function PhoneShell() {
             </button>
             <div className="sidebar-teks">
               <b>{authWarung?.nama || 'Warungku'}</b>
-              <span>Asisten Warung</span>
+              <span>{S.penjagaAktif ? `Dijaga ${S.penjagaAktif}` : 'Asisten Warung'}</span>
             </div>
           </div>
 
           <nav className="sidenav">
-            {NAV.map((n) =>
+            {MENU_LEBAR.map((n) =>
               n.fab ? (
-                <button key="fab" className="sn-catat" onClick={() => goTo(n.id)} title={lipat ? 'Catat jualan' : undefined} aria-label={lipat ? 'Catat jualan' : undefined}>
+                <button key="fab" className="sn-catat" aria-current={screen === n.id ? 'page' : undefined} onClick={() => goTo(n.id)} title={lipat ? 'Catat jualan' : undefined} aria-label={lipat ? 'Catat jualan' : undefined}>
                   <svg viewBox="0 0 24 24">
                     <path d="M2 6.5V4A1.5 1.5 0 0 1 3.5 2.5H6" />
                     <path d="M18 2.5h2.5A1.5 1.5 0 0 1 22 4v2.5" />
@@ -214,7 +252,7 @@ export default function PhoneShell() {
                   {cartCount > 0 && <span className="badge show">{cartCount}</span>}
                 </button>
               ) : (
-                <button key={n.id} className={'sn' + (screen === n.id ? ' on' : '')} onClick={() => goTo(n.id)} title={lipat ? n.label : undefined} aria-label={lipat ? n.label : undefined}>
+                <button key={n.id} className={'sn' + (screen === n.id ? ' on' : '')} aria-current={screen === n.id ? 'page' : undefined} onClick={() => goTo(n.id)} title={lipat ? n.label : undefined} aria-label={lipat ? n.label : undefined}>
                   {n.icon}
                   <span className="sn-teks">{n.label}</span>
                   {n.id === 's-chat' && notifKomunitas > 0 && <span className="badge show">{notifKomunitas > 9 ? '9+' : notifKomunitas}</span>}
@@ -261,27 +299,26 @@ export default function PhoneShell() {
       <SharedSheets />
 
       <nav className="nav">
-        {NAV.map((n) =>
-          n.fab ? (
-            <button key="fab" className="fab" onClick={() => goTo(n.id)} aria-label="Catat jualan">
-              <svg viewBox="0 0 24 24">
-                <path d="M2 6.5V4A1.5 1.5 0 0 1 3.5 2.5H6" />
-                <path d="M18 2.5h2.5A1.5 1.5 0 0 1 22 4v2.5" />
-                <path d="M2 17.5V20A1.5 1.5 0 0 0 3.5 21.5H6" />
-                <path d="M18 21.5h2.5A1.5 1.5 0 0 0 22 20v-2.5" />
-                <path d="M2.5 12h19" />
-              </svg>
-              <span className="fab-label">Catat</span>
-              {cartCount > 0 && <span className="badge show">{cartCount}</span>}
-            </button>
-          ) : (
-            <button key={n.id} className={'nb' + (screen === n.id ? ' on' : '')} onClick={() => goTo(n.id)}>
+        <div className="dok">
+          {NAV.filter((n) => !n.fab).map((n) => (
+            <button key={n.id} className={'nb' + (screen === n.id ? ' on' : '')} aria-current={screen === n.id ? 'page' : undefined} aria-label={n.label} onClick={() => goTo(n.id)}>
               {n.icon}
-              {n.label}
+              <span className="nb-teks">{n.label}</span>
               {n.id === 's-chat' && notifKomunitas > 0 && <span className="badge show">{notifKomunitas > 9 ? '9+' : notifKomunitas}</span>}
             </button>
-          )
-        )}
+          ))}
+        </div>
+        <button className={'fab' + (screen === 's-catat' ? ' on' : '')} onClick={() => goTo('s-catat')} aria-label="Catat jualan">
+          <svg viewBox="0 0 24 24">
+            <path d="M2 6.5V4A1.5 1.5 0 0 1 3.5 2.5H6" />
+            <path d="M18 2.5h2.5A1.5 1.5 0 0 1 22 4v2.5" />
+            <path d="M2 17.5V20A1.5 1.5 0 0 0 3.5 21.5H6" />
+            <path d="M18 21.5h2.5A1.5 1.5 0 0 0 22 20v-2.5" />
+            <path d="M2.5 12h19" />
+          </svg>
+          <span>Catat</span>
+          {cartCount > 0 && <span className="badge show">{cartCount}</span>}
+        </button>
       </nav>
     </div>
   );

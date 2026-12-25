@@ -12,7 +12,9 @@ export default function Pengaturan({ api, apiProduk, admin, tab }) {
   const aktif = TABS.some((t) => t.id === tab) ? tab : 'tim';
   return (
     <>
-      <h1 className="sr-only">Pengaturan</h1>
+      <header className="adm-kepala">
+        <h1 className="db-judul">Pengaturan</h1>
+      </header>
       <Tabs daftar={TABS} aktif={aktif} href={(id) => `#/pengaturan/${id}`} />
       {aktif === 'tim' && <Admin api={api} admin={admin} />}
       {aktif === 'demo' &&

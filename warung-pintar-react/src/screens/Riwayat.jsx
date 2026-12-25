@@ -6,21 +6,22 @@ export default function Riwayat() {
 
   return (
     <>
-      <div style={{ paddingTop: 14 }}>
-        <button className="btn kecil" onClick={() => goTo('s-home')}>
-          ‹ Kembali
+      <div className="kepala-balik">
+        <button onClick={() => goTo('s-home')} aria-label="Kembali">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14.5 5.5 8 12l6.5 6.5" />
+          </svg>
         </button>
-        <p className="p-h1" style={{ marginTop: 16 }}>
-          Riwayat jaga
-        </p>
-        <p className="p-sub">Catatan serah terima tiap giliran</p>
+        <p className="p-h1">Riwayat jaga</p>
       </div>
+      <p className="p-sub">Catatan serah terima tiap giliran</p>
 
       {S.riwayatJaga.length === 0 && (
         <div className="card">
           <div className="kosong">Belum ada serah terima</div>
         </div>
       )}
+      <div className="dua-kolom rata">
       {S.riwayatJaga.map((r, i) => {
         const d = new Date(r.waktu);
         return (
@@ -61,6 +62,7 @@ export default function Riwayat() {
           </div>
         );
       })}
+      </div>
     </>
   );
 }

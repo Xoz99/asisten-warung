@@ -44,7 +44,7 @@ function prefsAwal() {
   //  - pinHash: hash PIN yang terakhir dicek benar online, buat buka kunci waktu internet mati.
   //  - pin + pinDibuat: sisa PIN LOKAL versi lama. Diunggah sekali ke server kalau akunnya belum punya PIN
   //    (SheetPin di Stok.jsx), lalu dihapus. HP baru nggak punya PIN lokal sama sekali.
-  return { tema: 't-mono', warna: '#ffc001', font: 'Inter', ukuran: 'sedang', pin: null, pinDibuat: false, pinHash: null };
+  return { tema: 't-mono', warna: '#ffc001', font: 'Poppins', fontV: 2, ukuran: 'sedang', pin: null, pinDibuat: false, pinHash: null };
 }
 function muatPrefs() {
   try {
@@ -54,6 +54,9 @@ function muatPrefs() {
     // Prefs lama belum punya pinDibuat. PIN yang udah BUKAN 1234 jelas pernah diganti pemilik lewat
     // "Ganti PIN" - dianggap udah dibuat, jangan disuruh bikin ulang (PIN yang dia inget bakal ketimpa).
     if (tersimpan.pinDibuat === undefined) tersimpan.pinDibuat = Boolean(tersimpan.pin && tersimpan.pin !== '1234');
+    // Bawaan huruf pindah dari Inter ke Poppins. Inter yang kesimpan sebelum fontV ada = bawaan lama,
+    // dipindah sekali; pilihan Inter sesudahnya tetap dihormati.
+    if (!tersimpan.fontV && tersimpan.font === 'Inter') tersimpan.font = 'Poppins';
     return { ...prefsAwal(), ...tersimpan };
   } catch {
     return prefsAwal();
@@ -164,7 +167,7 @@ function normRiwayat(r) {
     utangBaru: (r.utang_baru || []).map((x) => ({ nama: x.nama, jml: Number(x.jumlah) })),
   };
 }
-function normTransaksi(r) {
+export function normTransaksi(r) {
   return {
     id: r.id,
     waktu: r.waktu,

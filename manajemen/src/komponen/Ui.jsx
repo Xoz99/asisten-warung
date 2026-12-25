@@ -54,14 +54,50 @@ export function Kosong({ judul, children, aksi }) {
 }
 
 export function Tabs({ daftar, aktif, href }) {
+  const ref = useRef(null);
+  // Di HP tab-nya digeser ke samping: yang aktif selalu dibawa ke tengah biar nggak kepotong.
+  useEffect(() => {
+    const nav = ref.current;
+    const on = nav?.querySelector('.on');
+    if (on) nav.scrollLeft = on.offsetLeft - nav.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2;
+  }, [aktif]);
   return (
-    <nav className="adm-tabs" aria-label="Bagian halaman">
+    <nav className="adm-tabs" aria-label="Bagian halaman" ref={ref}>
       {daftar.map((t) => (
         <a key={t.id} href={href(t.id)} className={'adm-tab' + (aktif === t.id ? ' on' : '')} aria-current={aktif === t.id ? 'page' : undefined}>
           {t.nama}
         </a>
       ))}
     </nav>
+  );
+}
+
+// Filter tambahan di balik satu tombol, biar baris alat tetap satu baris. `jumlah` = filter yang lagi kepasang.
+export function Saring({ jumlah = 0, children }) {
+  const [buka, setBuka] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!buka) return;
+    const luar = (e) => !ref.current?.contains(e.target) && setBuka(false);
+    const tekan = (e) => {
+      if (e.key !== 'Escape') return;
+      setBuka(false);
+      ref.current?.querySelector('button')?.focus();
+    };
+    document.addEventListener('pointerdown', luar);
+    document.addEventListener('keydown', tekan);
+    return () => {
+      document.removeEventListener('pointerdown', luar);
+      document.removeEventListener('keydown', tekan);
+    };
+  }, [buka]);
+  return (
+    <div className="adm-saringan" ref={ref}>
+      <button type="button" className="btn" onClick={() => setBuka((x) => !x)} aria-expanded={buka}>
+        Filter{jumlah > 0 && <span className="adm-saringan-n">{jumlah}</span>}
+      </button>
+      {buka && <div className="adm-saringan-isi">{children}</div>}
+    </div>
   );
 }
 

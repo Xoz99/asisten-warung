@@ -60,27 +60,32 @@ router.post('/identifikasi', async (req, res, next) => {
     // daripada nebak orang yang salah.
     if (versi !== VERSI_MODEL_WAJAH) return res.json({ cocok: false, perluUpdate: true });
 
+    // Cuma id & descriptor: foto_url bisa berisi foto utuh, dan dulu ikut keambil buat SETIAP sampel wajah
+    // semua pelanggan. Data orangnya diambil belakangan, sekali, buat yang cocok doang.
     const { rows } = await query(
-      `SELECT w.embedding, p.id, p.nama, p.wa, p.foto_url
+      `SELECT w.embedding, p.id
        FROM pelanggan_wajah w JOIN pelanggan p ON p.id = w.pelanggan_id
        WHERE p.warung_id = $1 AND jsonb_typeof(w.embedding) = 'object'`,
       [req.warungId]
     );
     const hasil = cocokkanWajah(embedding, rows);
     if (!hasil) return res.json({ cocok: false });
-    const terbaik = hasil.row;
+    const idCocok = hasil.row.id;
 
-    const { rows: utangRows } = await query('SELECT COALESCE(SUM(jumlah),0) AS total FROM kasbon WHERE pelanggan_id=$1 AND NOT lunas', [
-      terbaik.id,
+    const [{ rows: orangRows }, { rows: utangRows }, { rows: templateBelanjaan }] = await Promise.all([
+      query('SELECT id, nama, wa, foto_url FROM pelanggan WHERE id=$1 AND warung_id=$2', [idCocok, req.warungId]),
+      query('SELECT COALESCE(SUM(jumlah),0) AS total FROM kasbon WHERE pelanggan_id=$1 AND NOT lunas', [idCocok]),
+      query(
+        `SELECT ti.nama_produk, ti.produk_id, COUNT(*) AS frekuensi, ROUND(AVG(ti.qty)) AS qty_rata
+         FROM transaksi_item ti JOIN transaksi t ON t.id = ti.transaksi_id
+         WHERE t.pembeli_id = $1
+         GROUP BY ti.nama_produk, ti.produk_id
+         ORDER BY frekuensi DESC LIMIT 5`,
+        [idCocok]
+      ),
     ]);
-    const { rows: templateBelanjaan } = await query(
-      `SELECT ti.nama_produk, ti.produk_id, COUNT(*) AS frekuensi, ROUND(AVG(ti.qty)) AS qty_rata
-       FROM transaksi_item ti JOIN transaksi t ON t.id = ti.transaksi_id
-       WHERE t.pembeli_id = $1
-       GROUP BY ti.nama_produk, ti.produk_id
-       ORDER BY frekuensi DESC LIMIT 5`,
-      [terbaik.id]
-    );
+    const terbaik = orangRows[0];
+    if (!terbaik) return res.json({ cocok: false }); // pelanggannya kehapus pas lagi dicocokin
 
     res.json({
       cocok: true,

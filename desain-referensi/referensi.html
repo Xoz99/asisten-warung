@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referensi tampilan Asisten Warung</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#dcdcda;color:#111;padding:28px;-webkit-font-smoothing:antialiased}
+.deret{display:flex;gap:32px;justify-content:center;flex-wrap:wrap}
+figure{width:390px}
+figcaption{font-size:20px;font-weight:700;margin:0 0 12px}
+figcaption small{display:block;font-size:13px;font-weight:500;color:#444;margin-top:2px}
+.hp{height:844px;border-radius:36px;overflow:hidden;background:var(--bg);color:var(--ink);border:8px solid #161616;display:flex;flex-direction:column}
+.isi{flex:1;padding:26px 20px 0;overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-family:var(--fh);font-size:22px;font-weight:600;letter-spacing:-.02em}
+.sub{font-size:13px;color:var(--mute);margin-top:3px}
+.jam{text-align:right;font-size:13px;color:var(--mute)}
+.jam b{display:block;font-size:15px;color:var(--ink);font-weight:600}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hero .lbl{font-size:13px;color:var(--mute);font-weight:500}
+.hero .big{font-family:var(--fh);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin-top:6px}
+.naik{font-size:13px;font-weight:600;margin-top:8px}
+.geser{font-size:12px;color:var(--mute);margin-top:12px}
+.dua{display:grid;grid-template-columns:1fr 1fr}
+.dua .k{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.dua .v{font-family:var(--fh);font-size:22px;font-weight:600;margin-top:6px;letter-spacing:-.02em}
+.serah{display:flex;align-items:center;gap:14px}
+.serah div{flex:1}
+.serah b{display:block;font-size:15px;font-weight:600}
+.serah span{font-size:13px;color:var(--mute)}
+.sec{font-family:var(--fh);font-size:15px;font-weight:600;margin:24px 0 8px}
+.baris{display:flex;justify-content:space-between;align-items:center;padding:13px 0;font-size:15px}
+.baris+.baris{border-top:1px solid var(--line)}
+.baris small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.kritis{color:var(--bahaya);font-weight:600;font-size:13px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;border-top:1px solid var(--line);background:var(--surface);padding:10px 6px 16px}
+nav>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:500;color:var(--mute)}
+nav>div.on{color:var(--on);font-weight:700}
+.catat{width:56px;height:56px;border-radius:var(--rf);background:var(--fab);color:var(--fabfg);display:grid;place-items:center;margin:0 auto}
+
+/* A: hijau, tanpa kartu */
+.a{--bg:#fff;--surface:#fff;--ink:#15191a;--mute:#5c6467;--line:#e7e9e8;--aks:#14563d;--bahaya:#b42318;--fh:Inter;--on:#14563d;--fab:#14563d;--fabfg:#fff;--rf:18px}
+.a .hero{margin-top:30px}
+.a .hero .big{font-size:44px}
+.a .naik{color:var(--aks)}
+.a .dua{margin-top:24px;border-block:1px solid var(--line)}
+.a .dua>div{padding:16px 0}
+.a .dua>div+div{border-left:1px solid var(--line);padding-left:18px}
+.a .serah{margin-top:16px;padding:14px 16px;border-radius:14px;background:#eef4f1}
+.a .serah svg{color:var(--aks)}
+
+/* B: kuning dirapikan */
+.b{--bg:#f6f6f4;--surface:#fff;--ink:#181816;--mute:#62625c;--line:#ececE8;--aks:#ffd400;--bahaya:#b42318;--fh:'Bricolage Grotesque';--on:#181816;--fab:#ffd400;--fabfg:#181816;--rf:50%}
+.b .kartu{background:var(--surface);border-radius:18px;padding:18px}
+.b .hero{margin-top:20px}
+.b .hero .big{font-size:42px}
+.b .naik{display:inline-block;background:#fff3b0;padding:5px 10px;border-radius:8px;margin-top:10px}
+.b .dua{gap:10px;margin-top:10px}
+.b .serah{margin-top:10px}
+.b .serah svg{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--aks)}
+.b .daftar{padding:2px 18px}
+.b nav>div.on svg{background:var(--aks);border-radius:10px;width:40px;height:26px;padding:2px 9px}
+
+/* C: monokrom */
+.c{--bg:#fff;--surface:#fff;--ink:#000;--mute:#5e5e5e;--line:#e4e4e4;--bahaya:#c0130c;--fh:Inter;--on:#000;--fab:#000;--fabfg:#fff;--rf:10px}
+.c .hero{margin-top:26px;padding:22px 0;border-top:2px solid #000;border-bottom:1px solid var(--line)}
+.c .hero .big{font-size:50px;font-weight:700}
+.c .dua>div{padding:16px 0;border-bottom:1px solid var(--line)}
+.c .dua>div+div{border-left:1px solid var(--line);padding-left:18px}
+.c .serah{margin-top:16px;padding:13px 14px;border:1px solid #000;border-radius:8px}
+.c .sec{margin-top:24px;padding-bottom:4px;border-bottom:1px solid #000}
+</style>
+</head>
+<body>
+<div class="deret" id="deret"></div>
+<template id="t">
+  <div class="isi">
+    <div class="head">
+      <div><h1>Pagi, Pak Budi</h1><p class="sub">Warung Berkah</p></div>
+      <div class="jam"><b class="num">08.15</b>28° Cerah</div>
+    </div>
+    <div class="hero kartu">
+      <p class="lbl">Untung hari ini</p>
+      <p class="big num">Rp 184.500</p>
+      <p class="naik">Naik Rp 12.000 dari kemarin</p>
+      <p class="geser">geser ke kanan untuk Penjualan ›</p>
+    </div>
+    <div class="dua">
+      <div class="kartu"><p class="k">Penjualan ›</p><p class="v num">47×</p></div>
+      <div class="kartu"><p class="k">Kasbon ›</p><p class="v num">310rb</p></div>
+    </div>
+    <div class="serah kartu">
+      <svg viewBox="0 0 24 24"><path d="M4 8h11l-2.5-2.5M20 16H9l2.5 2.5"/></svg>
+      <div><b>Serah terima jaga</b><span>Tutup giliran &amp; hitung uang laci</span></div>
+      ›
+    </div>
+    <p class="sec">Sebentar lagi habis</p>
+    <div class="daftar kartu">
+      <div class="baris">Telur ayam (kg)<span class="kritis">sisa 1</span></div>
+      <div class="baris">Minyak goreng 1L<span class="kritis">sisa 2</span></div>
+      <div class="baris">Mie instan goreng<span class="kritis">sisa 3</span></div>
+    </div>
+    <p class="sec">Yang belum bayar</p>
+    <div class="daftar kartu">
+      <div class="baris"><div>Bu Sri<small>5 hari lalu</small></div><b class="num">Rp 85.000</b></div>
+      <div class="baris"><div>Pak Jaya<small>2 hari lalu</small></div><b class="num">Rp 47.000</b></div>
+    </div>
+  </div>
+  <nav>
+    <div class="on"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>Beranda</div>
+    <div><svg viewBox="0 0 24 24"><path d="M12 3.2 20 7.4v9.2L12 20.8 4 16.6V7.4zM4 7.4l8 4.2 8-4.2M12 11.6v9.2"/></svg>Stok</div>
+    <div><span class="catat"><svg viewBox="0 0 24 24"><path d="M2 6.5V4A1.5 1.5 0 0 1 3.5 2.5H6M18 2.5h2.5A1.5 1.5 0 0 1 22 4v2.5M2 17.5V20a1.5 1.5 0 0 0 1.5 1.5H6M18 21.5h2.5A1.5 1.5 0 0 0 22 20v-2.5M2.5 12h19"/></svg></span>Catat</div>
+    <div><svg viewBox="0 0 24 24"><path d="M4 5.8h16v10.4h-8.6L7 20v-3.8H4z"/></svg>Tanya</div>
+    <div><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3"/></svg>Lainnya</div>
+  </nav>
+</template>
+<script>
+const opsi = [
+  ['a', 'A. Putih bersih, hijau tua', 'Tanpa kartu, dipisah garis tipis. Paling kalem.'],
+  ['b', 'B. Kuning dirapikan', 'Identitas tetap, kuning cuma jadi penanda.'],
+  ['c', 'C. Hitam putih', 'Warna hanya untuk stok kritis. Paling tegas.'],
+];
+for (const [k, judul, ket] of opsi) {
+  const f = document.createElement('figure');
+  f.innerHTML = `<figcaption>${judul}<small>${ket} (data contoh)</small></figcaption><div class="hp ${k}"></div>`;
+  f.querySelector('.hp').append(document.getElementById('t').content.cloneNode(true));
+  deret.append(f);
+}
+</script>
+</body>
+</html>

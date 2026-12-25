@@ -478,7 +478,7 @@ router.get('/keuangan', async (req, res, next) => {
       arusKas(6),
       saldoTotal(),
     ]);
-    const transaksi = [...manual.rows, ...wp.rows].sort((a, b) => String(b.tanggal).localeCompare(String(a.tanggal)));
+    const transaksi = [...manual.rows, ...wp.rows].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
     const masuk = transaksi.filter((t) => t.jenis === 'masuk').reduce((a, t) => a + t.jumlah, 0);
     const keluar = transaksi.filter((t) => t.jenis === 'keluar').reduce((a, t) => a + t.jumlah, 0);
     res.json({ bulan, masuk, keluar, selisih: masuk - keluar, saldo, perKategori: perKategori.rows, kas, transaksi, kategori: { masuk: KATEGORI_MASUK, keluar: KATEGORI_KELUAR } });

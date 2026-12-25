@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Referensi tampilan Asisten Warung, putaran 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Figtree,system-ui,sans-serif;background:#d6d7d9;color:#111;padding:28px;-webkit-font-smoothing:antialiased}
+.deret{display:flex;gap:32px;justify-content:center}
+figure{width:390px;flex:none}
+figcaption{font-size:20px;font-weight:700;margin-bottom:12px}
+figcaption small{display:block;font-size:13px;font-weight:500;color:#3c3c3c;margin-top:2px}
+.hp{width:390px;height:844px;border-radius:44px;overflow:hidden;border:8px solid #141414;position:relative;font-variant-numeric:tabular-nums}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+b{font-weight:600}
+.sela{display:flex;justify-content:space-between;align-items:center;gap:12px}
+
+/* ===== D. LAUT ===== */
+.d{background:#0f3d33;color:#fff;--mute:#a9c8bd}
+.d .atas{padding:26px 24px 30px}
+.d .nama{font-size:17px;font-weight:600}
+.d .mute{color:var(--mute);font-size:13px}
+.d .lbl{margin-top:30px;color:var(--mute);font-size:14px}
+.d .big{font-size:52px;font-weight:600;letter-spacing:-.035em;line-height:1.05;margin-top:4px}
+.d .big i{font-style:normal;font-size:24px;font-weight:500;color:var(--mute);margin-right:6px;letter-spacing:0;vertical-align:14px}
+.d .naik{font-size:14px;margin-top:6px;color:#c8f169;font-weight:600}
+.d .duo{display:flex;gap:10px;margin-top:22px}
+.d .duo>div{flex:1;background:#ffffff14;border-radius:16px;padding:13px 16px}
+.d .duo span{font-size:13px;color:var(--mute)}
+.d .duo p{font-size:22px;font-weight:600;margin-top:2px}
+.d .lembar{position:absolute;inset:316px 0 0;background:#fff;color:#12201c;border-radius:30px 30px 0 0;padding:20px 24px}
+.d .serah{display:flex;gap:14px;align-items:center;padding-bottom:18px;border-bottom:1px solid #e8ecea}
+.d .bulat{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#c8f169;color:#0f3d33;flex:none}
+.d .serah div:nth-child(2){flex:1}
+.d small{display:block;font-size:13px;color:#5b6a65;font-weight:400}
+.d h2{font-size:16px;font-weight:700;margin:20px 0 6px}
+.d .brs{display:flex;align-items:center;gap:14px;padding:9px 0}
+.d .brs>div:nth-child(2){flex:1;font-size:15px;font-weight:500}
+.d .kotak{width:40px;height:40px;border-radius:13px;background:#fdeceb;color:#b42318;display:grid;place-items:center;font-weight:700;font-size:16px;flex:none}
+.d .kotak.ini{background:#eaf1ee;color:#0f3d33;font-size:13px;border-radius:50%}
+.d nav{position:absolute;bottom:0;left:0;right:0}
+
+nav{display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:10px 8px 18px;font-size:11px;font-weight:500}
+nav>div{display:flex;flex-direction:column;align-items:center;gap:4px}
+.d nav{background:#fff;border-top:1px solid #e8ecea;color:#6b7873}
+.d nav .on{color:#0f3d33;font-weight:700}
+.d nav .fab{width:58px;height:58px;border-radius:50%;background:#0f3d33;color:#c8f169;display:grid;place-items:center;margin-top:-30px;border:5px solid #fff;box-sizing:content-box}
+
+/* ===== E. NOTA ===== */
+.e{font-variant-numeric:normal!important;background:#1f3fbf;font-family:'Schibsted Grotesk',sans-serif;color:#15172b}
+.e .kepala{color:#fff;padding:24px 24px 18px}
+.e .kepala b{font-size:18px}
+.e .kepala span{font-size:13px;color:#c3cdfa;display:block;margin-top:2px}
+.e .kertas{margin:0 14px;background:#fff;padding:24px 22px 16px;height:640px;overflow:hidden;
+  -webkit-mask:radial-gradient(circle 7px at 7px 0,#0000 98%,#000) -7px 0/20px 100%}
+.e .tengah{text-align:center}
+.e .lbl{font-size:14px;color:#5d6078}
+.e .big{font-size:46px;font-weight:800;letter-spacing:-.04em;line-height:1.1;margin-top:2px}
+.e .naik{font-size:13px;color:#1f3fbf;font-weight:600;margin-top:4px}
+.e .sobek{border-top:2px dashed #cfd2e4;margin:16px 0}
+.e .titik{display:flex;align-items:baseline;gap:8px;font-size:15px;padding:6px 0}
+.e .titik i{flex:1;border-bottom:2px dotted #c5c8da}
+.e h2{font-size:14px;font-weight:700;color:#1f3fbf;margin-bottom:6px}
+.e .kasbon small{display:block;font-size:12px;color:#5d6078}
+.e .merah{color:#c0261b;font-weight:700}
+.e .serah{display:flex;align-items:center;justify-content:center;gap:10px;background:#eef0fb;color:#1f3fbf;border-radius:10px;padding:12px;font-weight:700;font-size:14px}
+.e nav{position:absolute;left:0;right:0;bottom:0;background:#1f3fbf;color:#c3cdfa}
+.e nav .on{color:#fff;font-weight:700}
+.e nav .fab{width:58px;height:58px;border-radius:18px;background:#fff;color:#1f3fbf;display:grid;place-items:center}
+
+/* ===== F. ETALASE ===== */
+.f{background:#fff;color:#171612;font-family:'Bricolage Grotesque',sans-serif}
+.f .blok{background:#ffd11a;border-radius:0 0 34px 34px;padding:26px 24px 24px}
+.f .nama{font-size:15px;font-weight:500}
+.f .big{font-size:76px;font-weight:700;letter-spacing:-.055em;line-height:.92;margin-top:26px}
+.f .kal{font-size:17px;line-height:1.35;margin-top:12px;max-width:300px}
+.f .angka{display:flex;margin-top:20px;border-top:1.5px solid #17161233;padding-top:14px}
+.f .angka>div{flex:1}
+.f .angka span{font-size:13px}
+.f .angka p{font-size:28px;font-weight:700;letter-spacing:-.03em;line-height:1.15}
+.f .isi{padding:18px 24px 0}
+.f h2{font-size:19px;font-weight:700;letter-spacing:-.02em;margin-bottom:12px}
+.f .rak{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.f .rak>div{background:#f5f4f0;border-radius:18px;padding:12px;height:126px;display:flex;flex-direction:column;justify-content:space-between}
+.f .rak p{font-size:36px;font-weight:700;color:#c02d16;line-height:1;letter-spacing:-.04em}
+.f .rak span{font-size:13px;line-height:1.25;font-weight:500}
+.f .orang{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ecebe6}
+.f .av{width:40px;height:40px;border-radius:50%;background:#171612;color:#ffd11a;display:grid;place-items:center;font-size:14px;font-weight:700;flex:none}
+.f .orang div:nth-child(2){flex:1;font-size:15px;font-weight:500}
+.f small{display:block;font-size:12px;color:#66645c;font-weight:400}
+.f .serah{display:flex;justify-content:space-between;align-items:center;margin-top:14px;border:1.5px solid #171612;border-radius:99px;padding:12px 18px;font-size:14px;font-weight:700}
+.f nav{position:absolute;left:14px;right:14px;bottom:14px;background:#171612;color:#aaa79c;border-radius:28px;padding:10px 6px;align-items:center}
+.f nav .on{color:#fff}
+.f nav .fab{width:52px;height:52px;border-radius:50%;background:#ffd11a;color:#171612;display:grid;place-items:center}
+.f nav .fab+span{display:none}
+</style>
+</head>
+<body>
+<div class="deret">
+
+<figure>
+<figcaption>D. Laut<small>Atas berwarna penuh, daftar di lembar putih. (data contoh)</small></figcaption>
+<div class="hp d">
+  <div class="atas">
+    <div class="sela"><div><p class="nama">Pagi, Pak Budi</p><p class="mute">Warung Berkah</p></div><p class="mute" style="text-align:right">08.15<br>28° Cerah</p></div>
+    <p class="lbl">Untung hari ini</p>
+    <p class="big"><i>Rp</i>184.500</p>
+    <p class="naik">Naik Rp 12.000 dari kemarin</p>
+    <div class="duo"><div><span>Penjualan</span><p>47×</p></div><div><span>Kasbon</span><p>310rb</p></div></div>
+  </div>
+  <div class="lembar">
+    <div class="serah"><div class="bulat"><svg><use href="#tukar"/></svg></div><div><b>Serah terima jaga</b><small>Tutup giliran &amp; hitung uang laci</small></div>›</div>
+    <h2>Sebentar lagi habis</h2>
+    <div class="brs"><div class="kotak">1</div><div>Telur ayam (kg)</div></div>
+    <div class="brs"><div class="kotak">2</div><div>Minyak goreng 1L</div></div>
+    <h2>Yang belum bayar</h2>
+    <div class="brs"><div class="kotak ini">BS</div><div>Bu Sri<small>5 hari lalu</small></div><b>Rp 85.000</b></div>
+  </div>
+  <nav></nav>
+</div>
+</figure>
+
+<figure>
+<figcaption>E. Nota<small>Beranda jadi struk harian, khas warung. (data contoh)</small></figcaption>
+<div class="hp e">
+  <div class="kepala sela"><div><b>Warung Berkah</b><span>Pagi, Pak Budi</span></div><div style="text-align:right"><b>08.15</b><span>28° Cerah</span></div></div>
+  <div class="kertas">
+    <div class="tengah"><p class="lbl">Untung hari ini</p><p class="big">Rp 184.500</p><p class="naik">Naik Rp 12.000 dari kemarin</p></div>
+    <div class="sobek"></div>
+    <div class="titik">Penjualan<i></i><b>47× ›</b></div>
+    <div class="titik">Kasbon<i></i><b>Rp 310.000 ›</b></div>
+    <div class="sobek"></div>
+    <h2>Sebentar lagi habis</h2>
+    <div class="titik">Telur ayam (kg)<i></i><span class="merah">sisa 1</span></div>
+    <div class="titik">Minyak goreng 1L<i></i><span class="merah">sisa 2</span></div>
+    <div class="titik">Mie instan goreng<i></i><span class="merah">sisa 3</span></div>
+    <div class="sobek"></div>
+    <h2>Yang belum bayar</h2>
+    <div class="kasbon">
+      <div class="titik"><div>Bu Sri<small>5 hari lalu</small></div><i></i><b>85.000</b></div>
+      <div class="titik"><div>Pak Jaya<small>2 hari lalu</small></div><i></i><b>47.000</b></div>
+    </div>
+    <div class="sobek"></div>
+    <div class="serah"><svg><use href="#tukar"/></svg>Serah terima jaga</div>
+  </div>
+  <nav></nav>
+</div>
+</figure>
+
+<figure>
+<figcaption>F. Etalase<small>Angka raksasa, stok kotak rak. (data contoh)</small></figcaption>
+<div class="hp f">
+  <div class="blok">
+    <div class="sela nama"><span>Pagi, Pak Budi</span><span>08.15, 28° Cerah</span></div>
+    <p class="big">184.500</p>
+    <p class="kal">rupiah untung hari ini, naik Rp 12.000 dari kemarin.</p>
+    <div class="angka"><div><span>Penjualan ›</span><p>47×</p></div><div><span>Kasbon ›</span><p>310rb</p></div></div>
+  </div>
+  <div class="isi">
+    <h2>Sebentar lagi habis</h2>
+    <div class="rak">
+      <div><p>1</p><span>Telur ayam (kg)</span></div>
+      <div><p>2</p><span>Minyak goreng 1L</span></div>
+      <div><p>3</p><span>Mie instan goreng</span></div>
+    </div>
+    <div class="serah"><span>Serah terima jaga</span><svg><use href="#tukar"/></svg></div>
+    <h2 style="margin:18px 0 2px">Yang belum bayar</h2>
+    <div class="orang"><div class="av">BS</div><div>Bu Sri<small>5 hari lalu</small></div><b>Rp 85.000</b></div>
+    <div class="orang"><div class="av">PJ</div><div>Pak Jaya<small>2 hari lalu</small></div><b>Rp 47.000</b></div>
+  </div>
+  <nav></nav>
+</div>
+</figure>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="tukar" viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></symbol>
+</svg>
+<template id="nav">
+  <div class="on"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19z"/></svg>Beranda</div>
+  <div><svg viewBox="0 0 24 24"><path d="M12 3.2 20 7.4v9.2L12 20.8 4 16.6V7.4zM4 7.4l8 4.2 8-4.2M12 11.6v9.2"/></svg>Stok</div>
+  <div><i class="fab"><svg viewBox="0 0 24 24"><path d="M2 6.5V4A1.5 1.5 0 0 1 3.5 2.5H6M18 2.5h2.5A1.5 1.5 0 0 1 22 4v2.5M2 17.5V20a1.5 1.5 0 0 0 1.5 1.5H6M18 21.5h2.5A1.5 1.5 0 0 0 22 20v-2.5M2.5 12h19"/></svg></i><span>Catat</span></div>
+  <div><svg viewBox="0 0 24 24"><path d="M4 5.8h16v10.4h-8.6L7 20v-3.8H4z"/></svg>Tanya</div>
+  <div><svg viewBox="0 0 24 24"><path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="3"/></svg>Lainnya</div>
+</template>
+<script>
+for (const n of document.querySelectorAll('nav')) n.append(document.getElementById('nav').content.cloneNode(true));
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState, useRef } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../state/AppContext.jsx';
 import { ProductIcon, Ikon } from '../lib/icons.jsx';
+import Saku from '../components/Saku.jsx';
 import { kritisQ } from '../lib/voice';
 import { rupiah, singkat, tglID, jamID, escapeHtml } from '../lib/format';
 import { ambilCuaca, ikonCuaca } from '../lib/weather';
@@ -18,60 +19,6 @@ export default function Beranda() {
       return false;
     }
   });
-  const [heroMode, setHeroMode] = useState(() => {
-    try {
-      return localStorage.getItem('warungpintar_hero_mode') || 'untung';
-    } catch {
-      return 'untung';
-    }
-  });
-
-  const gantiHeroMode = (m) => {
-    setHeroMode(m);
-    try {
-      localStorage.setItem('warungpintar_hero_mode', m);
-    } catch {
-      /* ignore */
-    }
-  };
-
-  const [dragX, setDragX] = useState(0);
-  const [transisi, setTransisi] = useState(false);
-  const touchXRef = useRef(null);
-  const isDraggingRef = useRef(false);
-
-  const sentuhMulai = (e) => {
-    const x = e.touches ? e.touches[0].clientX : e.clientX;
-    touchXRef.current = x;
-    isDraggingRef.current = true;
-    setTransisi(false);
-  };
-
-  const sentuhGerak = (e) => {
-    if (!isDraggingRef.current || touchXRef.current === null) return;
-    const x = e.touches ? e.touches[0].clientX : e.clientX;
-    const diff = x - touchXRef.current;
-    setDragX(diff);
-  };
-
-  const sentuhSelesai = (e) => {
-    if (!isDraggingRef.current || touchXRef.current === null) return;
-    const x = e.changedTouches ? e.changedTouches[0].clientX : e.clientX;
-    const delta = x - touchXRef.current;
-    touchXRef.current = null;
-    isDraggingRef.current = false;
-    setTransisi(true);
-
-    if (delta > 20) {
-      // Geser ke KANAN -> Penjualan hari ini (Omzet)
-      gantiHeroMode('omzet');
-    } else if (delta < -20) {
-      // Geser ke KIRI -> Untung hari ini
-      gantiHeroMode('untung');
-    }
-    setDragX(0);
-  };
-
   const [serahOpen, setSerahOpen] = useState(false);
   const [daftarOpen, setDaftarOpen] = useState(null); // null | 'jual' | 'kasbon'
   const [strukLihat, setStrukLihat] = useState(null);
@@ -229,62 +176,53 @@ export default function Beranda() {
         </div>
       </div>
 
-      <div
-        className="hero-card"
-        style={{ touchAction: 'pan-y', cursor: 'grab', userSelect: 'none' }}
-        onTouchStart={sentuhMulai}
-        onTouchMove={sentuhGerak}
-        onTouchEnd={sentuhSelesai}
-        onMouseDown={sentuhMulai}
-        onMouseMove={sentuhGerak}
-        onMouseUp={sentuhSelesai}
-        onMouseLeave={() => {
-          if (isDraggingRef.current) {
-            isDraggingRef.current = false;
-            setTransisi(true);
-            setDragX(0);
-          }
-        }}
-      >
-        <div className="blob" />
-        <div
-          className="hero-inner"
-          style={{
-            transform: `translateX(${dragX}px)`,
-            transition: transisi ? 'transform 0.28s cubic-bezier(0.18, 0.89, 0.32, 1.28)' : 'none',
-          }}
-        >
-          <div className="hero-head">
-            <p className="lbl">{heroMode === 'untung' ? 'Untung hari ini' : 'Penjualan hari ini (Omzet)'}</p>
-          </div>
-          <p className="big p-num">{rupiah(heroMode === 'untung' ? S.untung : S.omzetHariIni)}</p>
-          {bandingKemarin && (
-            <span className="delta">
-              {(() => {
-                const selisih = heroMode === 'untung' ? bandingKemarin.selisihUntung : bandingKemarin.selisihOmzet;
-                if (selisih > 0) return `Naik ${rupiah(selisih)} dari kemarin`;
-                if (selisih < 0) return `Turun ${rupiah(-selisih)} dari kemarin`;
-                return 'Sama kayak kemarin';
-              })()}
+      <div className="dua-kolom">
+      <div className="kol">
+      <Saku
+        kartu={
+          <p className="t">
+            <span className="merek">
+              <b>Konsulin</b>
+              <small>Penjualan hari ini</small>
             </span>
+            <span className="p-num">{rupiah(S.omzetHariIni)}</span>
+          </p>
+        }
+      >
+        <div className="dompet-isi">
+          <p className="lbl">Untung hari ini</p>
+          <p className="big p-num">{rupiah(S.untung)}</p>
+          {bandingKemarin && (
+            <p className="delta">
+              {bandingKemarin.selisihUntung > 0
+                ? `Naik ${rupiah(bandingKemarin.selisihUntung)} dari kemarin`
+                : bandingKemarin.selisihUntung < 0
+                  ? `Turun ${rupiah(-bandingKemarin.selisihUntung)} dari kemarin`
+                  : 'Sama kayak kemarin'}
+            </p>
           )}
-          <div className="hero-swipe-hint">
-            {heroMode === 'untung' ? 'geser ke kanan untuk Penjualan ›' : '‹ geser ke kiri untuk Untung'}
-          </div>
         </div>
-      </div>
+      </Saku>
 
-      <div className="bento">
-        <div className="tile tap" onClick={() => setDaftarOpen('jual')}>
-          <Ikon nama="nota" />
-          <p className="k">Penjualan ›</p>
-          <p className="v p-num">{S.trx}×</p>
-        </div>
-        <div className="tile ink tap" onClick={() => setDaftarOpen('kasbon')}>
-          <Ikon nama="dompet" />
-          <p className="k">Kasbon ›</p>
-          <p className="v p-num">{sisaKasbon ? singkat(sisaKasbon) : '0'}</p>
-        </div>
+      <div className="aksi-utama">
+        <button type="button" onClick={() => goTo('s-catat')}>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16" />
+          </svg>
+          Catat jualan
+        </button>
+        <button type="button" onClick={() => setSerahOpen(true)}>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 8h13l-3-3M20 16H7l3 3" />
+          </svg>
+          Serah terima
+        </button>
+        <button type="button" onClick={() => goTo('s-pelanggan')}>
+          <svg viewBox="0 0 24 24">
+            <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c1-4 4-5 7-5s6 1 7 5" />
+          </svg>
+          Pelanggan
+        </button>
       </div>
 
       {langkahAwal.length > 0 && !langkahDitutup && (
@@ -309,23 +247,52 @@ export default function Beranda() {
         </div>
       )}
 
-      <div className="menu" style={{ marginTop: 16 }}>
-        <button className="mrow" onClick={() => setSerahOpen(true)}>
-          <span className="ic aksen">
-            <svg viewBox="0 0 24 24">
-              <path d="M4 8h11l-2.5-2.5M20 16H9l2.5 2.5" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Serah terima jaga</b>
-            <span>Tutup giliran &amp; hitung uang laci</span>
-          </span>
-          <span className="ar">›</span>
-        </button>
-      </div>
+      <section className="panel-beranda">
+        <div className="panel-kepala">
+          <h2>Penjualan terakhir</h2>
+          <button type="button" onClick={() => setDaftarOpen('jual')}>
+            {S.trx}× hari ini ›
+          </button>
+        </div>
+        {trxHariIni.length === 0 && <div className="kosong">Belum ada penjualan hari ini</div>}
+        {[...trxHariIni]
+          .sort((x, y) => new Date(y.waktu) - new Date(x.waktu))
+          .slice(0, 3)
+          .map((t) => {
+            const metode = t.metode || (t.mode === 'kasbon' ? 'Kasbon' : 'Tunai');
+            return (
+              <button type="button" className="jual" key={t.id} onClick={() => setStrukLihat({ ...t, metode })}>
+                <span className="jual-atas">
+                  <span className="jual-ikon">
+                    <Ikon nama="nota" />
+                  </span>
+                  <span className="jual-nama">
+                    <b>{t.items.length ? t.items.join(', ') : 'Penjualan'}</b>
+                    <small>{t.oleh || '-'}</small>
+                  </span>
+                  <span className="jual-nilai">
+                    <b className="p-num">{rupiah(t.total)}</b>
+                    <small>{jamID(t.waktu)}</small>
+                  </span>
+                </span>
+                <span className="jual-kaki">
+                  <span>Untung {rupiah(t.laba)}</span>
+                  <em>{metode}</em>
+                </span>
+              </button>
+            );
+          })}
+      </section>
 
-      <p className="p-sec">Sebentar lagi habis</p>
-      <div className="card">
+      </div>
+      <div className="kol">
+      <section className="panel-beranda">
+        <div className="panel-kepala">
+          <h2>Sebentar lagi habis</h2>
+          <button type="button" onClick={() => goTo('s-stok')}>
+            Stok ›
+          </button>
+        </div>
         {kritis.length === 0 && <div className="kosong">Semua stok aman</div>}
         {kritis.map((p) => (
           <div className="item" key={p.id}>
@@ -334,42 +301,36 @@ export default function Beranda() {
             <span className="sisa-kritis">sisa {p.stok}</span>
           </div>
         ))}
-      </div>
+      </section>
 
-      <div className="between" style={{ marginTop: 28 }}>
-        <p className="p-sec" style={{ margin: 0 }}>
-          Yang belum bayar
-        </p>
-        <button className="btn kecil" onClick={() => goTo('s-pelanggan')}>
-          Pelanggan
-        </button>
-      </div>
-      <div className="card">
+      <section className="panel-beranda">
+        <div className="panel-kepala">
+          <h2>Yang belum bayar</h2>
+          <button type="button" onClick={() => setDaftarOpen('kasbon')}>
+            {sisaKasbon ? singkat(sisaKasbon) : '0'} ›
+          </button>
+        </div>
         {S.kasbon.length === 0 && <div className="kosong">Belum ada kasbon</div>}
-        {kasbonRingkas.map((k) => {
-          return (
-            <div key={k.id} className={'item' + (k.lunas ? '' : ' tap')} onClick={() => !k.lunas && setPilihBayarK(k)}>
-              <div>
-                <div className="nama">{k.nama}</div>
-                <div className="tgl">{k.lunas ? 'Sudah lunas' : k.hari}</div>
-              </div>
-              <div className="kanan">
-                {k.lunas ? <span className="tag lunas">Lunas ✓</span> : <div className="p-num">{rupiah(k.jml)}</div>}
-              </div>
+        {kasbonRingkas.map((k) => (
+          <div key={k.id} className={'item' + (k.lunas ? '' : ' tap')} onClick={() => !k.lunas && setPilihBayarK(k)}>
+            <div>
+              <div className="nama">{k.nama}</div>
+              <div className="tgl">{k.lunas ? 'Sudah lunas' : k.hari}</div>
             </div>
-          );
-        })}
+            <div className="kanan">
+              {k.lunas ? <span className="tag lunas">Lunas ✓</span> : <div className="p-num">{rupiah(k.jml)}</div>}
+            </div>
+          </div>
+        ))}
         {kasbonSisa > 0 && (
           <div className="item tap" style={{ color: 'var(--abu)', fontWeight: 700, justifyContent: 'center' }} onClick={() => setDaftarOpen('kasbon')}>
             Lihat semua ({kasbonSisa} lagi) ›
           </div>
         )}
-      </div>
-      <p className="p-sub" style={{ marginTop: 12, fontSize: 14 }}>
-        Tap nama untuk konfirmasi pembayaran
-      </p>
+        {kasbonRingkas.some((k) => !k.lunas) && <p className="panel-bantu">Tap nama untuk konfirmasi pembayaran</p>}
+      </section>
 
-      <div className="menu" style={{ marginTop: 26 }}>
+      <div className="menu ke-laporan" style={{ marginTop: 14 }}>
         <button className="mrow hi" onClick={() => goTo('s-laporan')}>
           <span className="ic">
             <svg viewBox="0 0 24 24">
@@ -382,6 +343,9 @@ export default function Beranda() {
           </span>
           <span className="ar">›</span>
         </button>
+      </div>
+
+      </div>
       </div>
 
       {serahOpen && <SheetSerah onClose={() => setSerahOpen(false)} />}

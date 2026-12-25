@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Tiga desain polos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,sans-serif;background:#d8d8d6;color:#161616;padding:28px;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.deret{display:flex;gap:32px;justify-content:center}
+figure{width:390px}figcaption{font-size:19px;font-weight:700;margin-bottom:12px}figcaption small{display:block;font-size:13px;font-weight:400;color:#444;margin-top:2px}
+.hp{height:844px;background:#fff;border:8px solid #141414;border-radius:40px;overflow:hidden;display:flex;flex-direction:column}
+.isi{flex:1;overflow:hidden;padding:24px 20px 0}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.atas{display:flex;justify-content:space-between;font-size:13px;color:#666}
+.atas b{display:block;color:#161616;font-size:16px;font-weight:600}
+.atas div+div{text-align:right}
+.r{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.r small{display:block;font-size:12.5px;color:#666;margin-top:1px}
+.merah{color:#b3261e}
+nav{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #e4e4e4;padding:9px 0 18px}
+nav div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:#6b6b6b}
+nav div:first-child{color:#161616;font-weight:600}
+
+/* 1 */
+.p1 .lbl{margin-top:34px;font-size:14px;color:#666}
+.p1 .big{font-size:40px;font-weight:600;letter-spacing:-.03em;margin-top:2px}
+.p1 .ket{font-size:14px;color:#666}
+.p1 .blok{margin-top:28px;border-top:1px solid #e4e4e4}
+.p1 .blok .r{min-height:54px;border-bottom:1px solid #e4e4e4}
+.p1 h2{font-size:13px;font-weight:500;color:#666;margin-top:28px;padding-bottom:6px;border-bottom:1px solid #161616}
+.p1 h2+.blok{margin-top:0;border-top:0}
+.p1 .catat{margin:0 20px 10px;background:#ffd400;border-radius:8px;height:52px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:16px}
+
+/* 2 */
+.p2 .hp{background:#f2f2f0}
+.p2 .isi{padding:0}
+.p2 .kepala{background:#fff;padding:24px 20px 20px}
+.p2 .lbl{margin-top:24px;font-size:14px;color:#666}
+.p2 .big{font-size:34px;font-weight:600;letter-spacing:-.025em}
+.p2 .tiga{display:grid;grid-template-columns:1fr 1fr;margin-top:14px;font-size:13px;color:#666}
+.p2 .tiga b{display:block;color:#161616;font-size:18px;font-weight:600}
+.p2 .grup{background:#fff;margin-top:8px;padding:0 20px}
+.p2 .grup h2{font-size:15px;font-weight:600;padding-top:16px;padding-bottom:4px}
+.p2 .grup .r{min-height:52px}
+.p2 .grup .r+.r{border-top:1px solid #ececec}
+.p2 nav{background:#fff;grid-template-columns:repeat(5,1fr)}
+.p2 nav .c i{width:44px;height:28px;background:#ffd400;border-radius:6px;display:grid;place-items:center;font-style:normal;color:#161616}
+.p2 nav .c{color:#161616}
+
+/* 3 */
+.p3 .kotak{margin-top:20px;border:1px solid #d9d9d9;border-radius:6px}
+.p3 .kotak .utama{padding:16px}
+.p3 .kotak span{font-size:13px;color:#666}
+.p3 .big{font-size:36px;font-weight:700;letter-spacing:-.025em}
+.p3 .dua{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #d9d9d9}
+.p3 .dua>div{padding:10px 16px;font-size:18px;font-weight:600}
+.p3 .dua>div+div{border-left:1px solid #d9d9d9}
+.p3 .dua span{display:block;font-weight:400}
+.p3 .aksi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.p3 .aksi div{height:52px;border-radius:6px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:15px;border:1px solid #161616}
+.p3 .aksi div:first-child{background:#ffd400;border-color:#ffd400}
+.p3 h2{font-size:15px;font-weight:600;margin:26px 0 8px}
+.p3 table{width:100%;border-collapse:collapse;font-size:15px}
+.p3 th{text-align:left;font-size:12.5px;font-weight:500;color:#666;padding:6px 0;border-bottom:1px solid #161616}
+.p3 td{padding:13px 0;border-bottom:1px solid #e4e4e4}
+.p3 th:last-child,.p3 td:last-child{text-align:right}
+.p3 td:nth-child(2){color:#666;font-size:13px}
+</style></head><body><div class="deret">
+
+<figure class="p1"><figcaption>1. Polos<small>Cuma huruf dan garis. Catat jadi tombol lebar.</small></figcaption><div class="hp">
+<div class="isi">
+  <div class="atas"><div><b>Warung Berkah</b>Pagi, Pak Budi</div><div><b>08.15</b>28° Cerah</div></div>
+  <p class="lbl">Untung hari ini</p><p class="big">Rp 184.500</p><p class="ket">Naik Rp 12.000 dari kemarin</p>
+  <div class="blok"><div class="r">Penjualan<b>47×　›</b></div><div class="r">Kasbon<b>Rp 310.000　›</b></div><div class="r">Serah terima jaga<b>›</b></div></div>
+  <h2>Sebentar lagi habis</h2>
+  <div class="blok"><div class="r">Telur ayam (kg)<span class="merah">sisa 1</span></div><div class="r">Minyak goreng 1L<span class="merah">sisa 2</span></div></div>
+  <h2>Yang belum bayar</h2>
+  <div class="blok"><div class="r"><div>Bu Sri<small>5 hari lalu</small></div>Rp 85.000</div></div>
+</div>
+<div class="catat">Catat jualan</div><nav></nav></div></figure>
+
+<figure class="p2"><figcaption>2. Berkelompok<small>Blok putih di atas abu, seperti aplikasi bawaan HP.</small></figcaption><div class="hp">
+<div class="isi">
+  <div class="kepala">
+    <div class="atas"><div><b>Warung Berkah</b>Pagi, Pak Budi</div><div><b>08.15</b>28° Cerah</div></div>
+    <p class="lbl">Untung hari ini</p><p class="big">Rp 184.500</p>
+    <div class="tiga"><div>Penjualan<b>47× ›</b></div><div>Kasbon<b>Rp 310.000 ›</b></div></div>
+  </div>
+  <div class="grup"><div class="r" style="min-height:56px">Serah terima jaga<span>›</span></div></div>
+  <div class="grup"><h2>Sebentar lagi habis</h2><div class="r">Telur ayam (kg)<span class="merah">sisa 1</span></div><div class="r">Minyak goreng 1L<span class="merah">sisa 2</span></div><div class="r">Mie instan goreng<span class="merah">sisa 3</span></div></div>
+  <div class="grup"><h2>Yang belum bayar</h2><div class="r"><div>Bu Sri<small>5 hari lalu</small></div>Rp 85.000</div><div class="r"><div>Pak Jaya<small>2 hari lalu</small></div>Rp 47.000</div></div>
+</div>
+<nav></nav></div></figure>
+
+<figure class="p3"><figcaption>3. Buku warung<small>Kotak tegas dan tabel, seperti catatan kasir.</small></figcaption><div class="hp">
+<div class="isi">
+  <div class="atas"><div><b>Warung Berkah</b>Pagi, Pak Budi</div><div><b>08.15</b>28° Cerah</div></div>
+  <div class="kotak"><div class="utama"><span>Untung hari ini</span><p class="big">Rp 184.500</p><span>Naik Rp 12.000 dari kemarin</span></div>
+  <div class="dua"><div><span>Penjualan</span>47×</div><div><span>Kasbon</span>Rp 310.000</div></div></div>
+  <div class="aksi"><div>Catat jualan</div><div>Serah terima</div></div>
+  <h2>Sebentar lagi habis</h2>
+  <table><tr><th>Barang</th><th></th><th>Sisa</th></tr><tr><td>Telur ayam (kg)</td><td></td><td class="merah">1</td></tr><tr><td>Minyak goreng 1L</td><td></td><td class="merah">2</td></tr><tr><td>Mie instan goreng</td><td></td><td class="merah">3</td></tr></table>
+  <h2>Yang belum bayar</h2>
+  <table><tr><th>Nama</th><th>Sejak</th><th>Utang</th></tr><tr><td>Bu Sri</td><td>5 hari lalu</td><td>Rp 85.000</td></tr><tr><td>Pak Jaya</td><td>2 hari lalu</td><td>Rp 47.000</td></tr></table>
+</div>
+<nav></nav></div></figure>
+</div>
+<script>
+const i={b:'M3.5 10.5 12 4l8.5 6.5V20h-17z',s:'M12 3.2 20 7.4v9.2L12 20.8 4 16.6V7.4zM4 7.4l8 4.2 8-4.2M12 11.6v9.2',t:'M4 5.8h16v10.4h-8.6L7 20v-3.8H4z',l:'M5.5 12h.01M12 12h.01M18.5 12h.01',c:'M12 6v12M6 12h12'};
+const m=(d,t)=>`<div><svg viewBox="0 0 24 24"><path d="${d}"${d===i.l?' style="stroke-width:3"':''}/></svg>${t}</div>`;
+document.querySelectorAll('nav').forEach((n,k)=>{const c=`<div class="c"><i><svg viewBox="0 0 24 24"><path d="${i.c}"/></svg></i>Catat</div>`;
+n.innerHTML=m(i.b,'Beranda')+m(i.s,'Stok')+(k===1?c:'')+m(i.t,'Tanya')+m(i.l,'Lainnya')});
+</script></body></html>

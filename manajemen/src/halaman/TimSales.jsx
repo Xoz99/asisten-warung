@@ -41,7 +41,7 @@ export default function TimSales({ api }) {
   return (
     <>
       <div className="adm-kepala" style={{ marginTop: 0 }}>
-        <p className="adm-sub" style={{ margin: 0, maxWidth: 640 }}>
+        <p className="adm-sub" style={{ margin: '0 auto 0 0', maxWidth: 640 }}>
           Satu sales = akun login + kode referral + data karyawan (kemitraan). Rekening di sini yang dipakai buat nyairin bagi hasil tiap tanggal 5.
         </p>
         <button className="btn utama" onClick={() => setForm({ awal: {} })}>
@@ -54,7 +54,7 @@ export default function TimSales({ api }) {
         </p>
       )}
 
-      <div className="adm-angka">
+      <div className="adm-lajur">
         <div className="adm-kartu adm-angka-item">
           <span className="adm-label">Sales aktif</span>
           <b>{aktif.length}</b>
@@ -65,7 +65,7 @@ export default function TimSales({ api }) {
             {siap} / {aktif.length}
           </b>
         </div>
-        <div className="adm-kartu adm-angka-item" style={perluCek.length ? { background: 'var(--kuning)' } : undefined}>
+        <div className={'adm-kartu adm-angka-item' + (perluCek.length ? ' perlu' : '')}>
           <span className="adm-label">Rekening perlu dicek</span>
           <b>{perluCek.length}</b>
         </div>

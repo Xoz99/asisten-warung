@@ -187,6 +187,7 @@ export const api = {
 
   transaksi: {
     list: (limit = 100) => get(`/api/transaksi?limit=${limit}`),
+    rentang: (dari, sampai) => get(`/api/transaksi?${new URLSearchParams({ dari, sampai, limit: 500 })}`),
     bayar: (data) => post('/api/transaksi/bayar', data),
     kasbon: (data) => post('/api/transaksi/kasbon', data),
   },

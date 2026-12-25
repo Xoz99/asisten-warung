@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useApp } from '../state/AppContext.jsx';
-import { singkat, escapeHtml, inisial } from '../lib/format';
+import { rupiah, escapeHtml } from '../lib/format';
 import { api } from '../lib/api';
 import { ambilDeskriptorWajah, gambarDariDataUrl } from '../lib/wajah';
 import { perbaruiWajahLama, perluPerbaruiWajah } from '../lib/wajahLama';
@@ -18,61 +18,65 @@ export default function Pelanggan() {
   }, [S.pelanggan, refreshData]);
 
   const utangOf = (nama) => S.kasbon.filter((k) => !k.lunas && k.nama === nama).reduce((a, b) => a + b.jml, 0);
+  const totalUtang = S.pelanggan.reduce((a, p) => a + utangOf(p.nama), 0);
+  const berutang = S.pelanggan.filter((p) => utangOf(p.nama) > 0).length;
 
   return (
     <>
-      <div style={{ paddingTop: 14 }}>
-        <button className="btn kecil" onClick={() => goTo('s-home')}>
-          ‹ Kembali
+      <div className="kepala-balik">
+        <button onClick={() => goTo('s-home')} aria-label="Kembali">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14.5 5.5 8 12l6.5 6.5" />
+          </svg>
         </button>
-        <p className="p-h1" style={{ marginTop: 16 }}>
-          Pelanggan
-        </p>
-        <p className="p-sub">Catat pelanggan tetap - foto wajah sifatnya opsional, buat yang mau kenal wajah otomatis aja</p>
+        <p className="p-h1">Pelanggan</p>
       </div>
 
-      <div className="card">
+      <div className="ringkas-polos">
+        <p className="lbl">Total kasbon</p>
+        <p className="big p-num">{rupiah(totalUtang)}</p>
+        <p className="lbl">{berutang ? `${berutang} dari ${S.pelanggan.length} orang belum bayar` : 'Semua udah lunas'}</p>
+      </div>
+
+      <section className="panel-beranda daftar-plg">
+        <div className="panel-kepala">
+          <h2>Daftar pelanggan</h2>
+          <button className="tambah-plg" onClick={() => setPelangganFormOpen(true)} aria-label="Daftarkan pelanggan">
+            + Daftarkan
+          </button>
+        </div>
         {S.pelanggan.length === 0 && <div className="kosong">Belum ada pelanggan terdaftar</div>}
         {S.pelanggan.map((p) => {
           const utang = utangOf(p.nama);
+          // Tombol foto muncul buat SEMUA yang belum punya foto ATAU belum punya data wajah: pelanggan yang
+          // wajahnya udah kedaftar tapi fotonya kebuang (bug lama) tetap butuh jalan buat dikasih foto.
+          const kurangFoto = !p.foto || !p.punyaWajah;
+          const isiFoto = p.foto ? <img src={p.foto} alt="" /> : <CameraIcon />;
           return (
             <div className="item" key={p.id}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                {/* Foto pelanggan ditampilkan - sama kayak daftar pembeli di Catat jualan. Dulu daftar ini cuma
-                    nama, jadi foto yang diambil di sini nggak kelihatan di mana pun. */}
-                <div className="bulat">{p.foto ? <img src={p.foto} alt="" /> : inisial(p.nama)}</div>
-                <div style={{ minWidth: 0 }}>
+              {kurangFoto ? (
+                <button
+                  className={'foto-plg' + (p.foto ? '' : ' kosongan')}
+                  onClick={() => setDaftarWajahUntuk(p)}
+                  aria-label={(p.foto ? 'Daftarkan wajah ' : 'Tambah foto ') + p.nama}
+                >
+                  {isiFoto}
+                </button>
+              ) : (
+                <div className="foto-plg">{isiFoto}</div>
+              )}
+              <div style={{ minWidth: 0, flex: 1 }}>
                 <div className="nama">{p.nama}</div>
-                <div className="tgl">
-                  {p.wa || 'Tanpa nomor WA'}
-                  {/* Muncul buat SEMUA pelanggan yang belum punya foto - dulu cuma yang belum punya data wajah.
-                      Pelanggan yang wajahnya udah kedaftar tapi fotonya kebuang (bug lama "+ foto wajah")
-                      nggak punya jalan buat dikasih foto, jadi di daftar kasbon Catat selamanya inisial. */}
-                  {(!p.foto || !p.punyaWajah) && (
-                    <>
-                      {' \u00b7 '}
-                      {/* opsional - sengaja dibikin nggak nyolok/nge-warning kayak dulu, biar nggak
-                          kerasa maksa (misal buat pelanggan yang lagi kasbon & nggak nyaman difoto) */}
-                      <button
-                        onClick={() => setDaftarWajahUntuk(p)}
-                        style={{ color: 'var(--abu)', fontWeight: 600, background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer' }}
-                      >
-                        {p.foto ? '+ daftarkan wajah (opsional)' : '+ foto (opsional)'}
-                      </button>
-                    </>
-                  )}
-                </div>
-                </div>
+                <div className="tgl">{p.wa || 'Tanpa nomor WA'}</div>
               </div>
-              <span className={'utang-teks' + (utang ? '' : ' lunas')}>{utang ? singkat(utang) : 'lunas'}</span>
+              <span className={'utang-plg p-num' + (utang ? '' : ' lunas')}>{utang ? rupiah(utang) : 'Lunas'}</span>
             </div>
           );
         })}
-      </div>
-
-      <button className="btn utama" style={{ width: '100%', marginTop: 16 }} onClick={() => setPelangganFormOpen(true)}>
-        + Daftarkan pelanggan
-      </button>
+        {S.pelanggan.some((p) => !p.foto || !p.punyaWajah) && (
+          <p className="panel-bantu">Tap kotak foto kalau mau dikenali otomatis lewat kamera. Boleh dilewati.</p>
+        )}
+      </section>
 
       {daftarWajahUntuk && <SheetDaftarWajah pelanggan={daftarWajahUntuk} onClose={() => setDaftarWajahUntuk(null)} />}
     </>

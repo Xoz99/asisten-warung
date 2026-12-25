@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { bulanLabel, rupiah, tampilHp, tgl } from '../lib/format.js';
-import { Gagal, Kosong, Memuat, Modal, Tabs, useData } from '../komponen/Ui.jsx';
+import { Gagal, Kosong, Memuat, Modal, Saring, Tabs, useData } from '../komponen/Ui.jsx';
 import FotoProfil from '../komponen/FotoProfil.jsx';
 import { keWebp } from '../lib/gambar.js';
 
@@ -71,7 +71,7 @@ export default function Karyawan({ api, tab }) {
   return (
     <>
       <header className="adm-kepala">
-        <h1 className="sr-only">Karyawan</h1>
+        <h1 className="db-judul">Karyawan</h1>
         <div className="adm-tombol" style={{ marginTop: 0 }}>
           <button className="btn utama" onClick={() => setForm({ awal: {} })}>
             + Tambah karyawan
@@ -79,74 +79,76 @@ export default function Karyawan({ api, tab }) {
         </div>
       </header>
 
-      {errRingkasan ? (
-        <Gagal apa="ringkasan" pesan={errRingkasan} onUlang={muatRingkasan} />
-      ) : (
-        <section className="adm-dashboard-atas" aria-label="Ringkasan karyawan">
-          <div className="adm-kartu adm-stat fokus">
-            <span className="adm-label">Karyawan aktif</span>
-            <span className="nilai p-num">{r ? r.aktif : '…'}</span>
-            <span className="adm-redup">
-              {r && r.aktif
-                ? Object.entries(r.perTipe)
-                    .map(([t, n]) => `${n} ${TIPE[t]?.toLowerCase() || t}`)
-                    .join(' · ')
-                : r
-                  ? 'Belum ada data karyawan'
-                  : ''}
-            </span>
-          </div>
-          <div className="adm-kartu adm-stat">
-            <span className="adm-label">Masuk hari ini</span>
-            <span className="nilai p-num">{r ? `${hadirMasuk + (r.hadir.terlambat || 0)}/${r.aktif}` : '…'}</span>
-            <span className="adm-redup">
-              {r ? [r.hadir.terlambat && `${r.hadir.terlambat} terlambat`, r.hadir.alpa && `${r.hadir.alpa} alpa`, r.belumDicatat > 0 && `${r.belumDicatat} belum dicatat`].filter(Boolean).join(' · ') || 'Semua tercatat' : ''}
-            </span>
-          </div>
-          <div className="adm-kartu adm-stat" style={r?.cutiMenunggu ? { background: 'var(--kuning)' } : undefined}>
-            <span className="adm-label">Cuti & izin</span>
-            <span className="nilai p-num">{r ? r.cutiMenunggu : '…'}</span>
-            <span className="adm-redup" style={r?.cutiMenunggu ? { color: 'var(--tinta)' } : undefined}>
-              {r ? `Nunggu persetujuan · ${tidakMasuk} nggak masuk hari ini` : ''}
-            </span>
-          </div>
-          <div className="adm-kartu adm-stat">
-            <span className="adm-label">Payroll {r ? bulanLabel(r.bulan) : ''}</span>
-            <span className="nilai p-num" style={{ fontSize: 22 }}>
-              {r ? rupiah(r.payroll.n ? r.payroll.total : r.estimasiGaji) : '…'}
-            </span>
-            <span className="adm-redup">
-              {r ? (r.payroll.n ? `${r.payroll.dibayar}/${r.payroll.n} udah dibayar` : 'Estimasi dari gaji + tunjangan, draf belum dibuat') : ''}
-            </span>
-          </div>
-        </section>
-      )}
-
-      {r?.kontrakHabis > 0 && (
-        <p className="adm-gagal" style={{ background: 'var(--kuning)' }}>
-          <b>{r.kontrakHabis} kontrak habis dalam 30 hari.</b> Cek di daftar karyawan (kolom habis kontrak).
-        </p>
-      )}
-      {calon?.length > 0 && (
-        <div className="adm-kartu" style={{ marginBottom: 16, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <span style={{ marginRight: 'auto' }}>
-            <b>{calon.length} Sales Partner dari Rekrutmen</b> udah Hired tapi belum masuk data karyawan: {calon.map((c) => c.nama).join(', ')}.
-          </span>
-          {calon.slice(0, 3).map((c) => (
-            <button key={c.id} className="btn kecil" onClick={() => setForm({ awal: { orang_id: c.id, nama: c.nama, no_hp: tampilHp(c.no_hp), tipe: 'kemitraan', jabatan: 'Sales Partner', departemen: 'Sales' } })}>
-              Masukkan {c.nama}
-            </button>
-          ))}
-        </div>
-      )}
-
-      <Tabs daftar={TABS} aktif={aktif} href={(id) => `#/karyawan/${id}`} />
+      <Tabs daftar={TABS.map((t) => (t.id === 'cuti' && r?.cutiMenunggu ? { ...t, nama: `${t.nama} · ${r.cutiMenunggu}` } : t))} aktif={aktif} href={(id) => `#/karyawan/${id}`} />
       {pesan && (
         <p className="adm-ok" role="status">
           {pesan}
         </p>
       )}
 
+      {aktif === 'daftar' && (
+        <>
+          {errRingkasan ? (
+            <Gagal apa="ringkasan" pesan={errRingkasan} onUlang={muatRingkasan} />
+          ) : (
+            <section className="adm-lajur" aria-label="Ringkasan karyawan">
+              <div className="adm-kartu adm-stat fokus">
+                <span className="adm-label">Karyawan aktif</span>
+                <span className="nilai p-num">{r ? r.aktif : '…'}</span>
+                <span className="adm-redup">
+                  {r && r.aktif
+                    ? Object.entries(r.perTipe)
+                        .map(([t, n]) => `${n} ${TIPE[t]?.toLowerCase() || t}`)
+                        .join(' · ')
+                    : r
+                      ? 'Belum ada data karyawan'
+                      : ''}
+                </span>
+              </div>
+              <div className="adm-kartu adm-stat">
+                <span className="adm-label">Masuk hari ini</span>
+                <span className="nilai p-num">{r ? `${hadirMasuk + (r.hadir.terlambat || 0)}/${r.aktif}` : '…'}</span>
+                <span className="adm-redup">
+                  {r ? [r.hadir.terlambat && `${r.hadir.terlambat} terlambat`, r.hadir.alpa && `${r.hadir.alpa} alpa`, r.belumDicatat > 0 && `${r.belumDicatat} belum dicatat`].filter(Boolean).join(' · ') || 'Semua tercatat' : ''}
+                </span>
+              </div>
+              <div className={'adm-kartu adm-stat' + (r?.cutiMenunggu ? ' perlu' : '')}>
+                <span className="adm-label">Cuti & izin</span>
+                <span className="nilai p-num">{r ? r.cutiMenunggu : '…'}</span>
+                <span className="adm-redup">
+                  {r ? `Nunggu persetujuan · ${tidakMasuk} nggak masuk hari ini` : ''}
+                </span>
+              </div>
+              <div className="adm-kartu adm-stat">
+                <span className="adm-label">Payroll {r ? bulanLabel(r.bulan) : ''}</span>
+                <span className="nilai p-num">
+                  {r ? rupiah(r.payroll.n ? r.payroll.total : r.estimasiGaji) : '…'}
+                </span>
+                <span className="adm-redup">
+                  {r ? (r.payroll.n ? `${r.payroll.dibayar}/${r.payroll.n} udah dibayar` : 'Estimasi dari gaji + tunjangan, draf belum dibuat') : ''}
+                </span>
+              </div>
+            </section>
+          )}
+          {r?.kontrakHabis > 0 && (
+            <p className="adm-gagal" style={{ background: 'var(--kuning-l)' }}>
+              <b>{r.kontrakHabis} kontrak habis dalam 30 hari.</b> Cek di daftar karyawan (kolom habis kontrak).
+            </p>
+          )}
+          {calon?.length > 0 && (
+            <div className="adm-kabar">
+              <span style={{ marginRight: 'auto' }}>
+                <b>{calon.length} Sales Partner dari Rekrutmen</b> udah Hired tapi belum masuk data karyawan: {calon.map((c) => c.nama).join(', ')}.
+              </span>
+              {calon.slice(0, 3).map((c) => (
+                <button key={c.id} className="btn kecil" onClick={() => setForm({ awal: { orang_id: c.id, nama: c.nama, no_hp: tampilHp(c.no_hp), tipe: 'kemitraan', jabatan: 'Sales Partner', departemen: 'Sales' } })}>
+                  Masukkan {c.nama}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
       {aktif === 'daftar' && <Daftar api={api} versi={versi} onBuka={setDipilih} onTambah={() => setForm({ awal: {} })} onBerubah={segarkan} setPesan={setPesan} />}
       {aktif === 'kehadiran' && <Kehadiran api={api} onBerubah={segarkan} />}
       {aktif === 'cuti' && <Cuti api={api} versi={versi} onBerubah={segarkan} />}
@@ -224,8 +226,8 @@ function Daftar({ api, versi, onBuka, onTambah, onBerubah, setPesan }) {
 
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 12 }}>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+      <section>
+        <div className="adm-alat">
           <div className="adm-toggle-tampil" role="group" aria-label="Tampilan">
             {['tabel', 'kartu'].map((v) => (
               <button key={v} className={tampilan === v ? 'on' : ''} onClick={() => setTampilan(v)} aria-pressed={tampilan === v}>
@@ -245,26 +247,28 @@ function Daftar({ api, versi, onBuka, onTambah, onBerubah, setPesan }) {
               Cari
             </button>
           </form>
-          <select value={f.departemen} onChange={(e) => ubah('departemen', e.target.value)} aria-label="Filter departemen">
-            <option value="">Semua departemen</option>
-            {(data?.departemen || []).map((d) => (
-              <option key={d}>{d}</option>
-            ))}
-          </select>
-          <select value={f.tipe} onChange={(e) => ubah('tipe', e.target.value)} aria-label="Filter tipe kontrak">
-            <option value="">Semua tipe</option>
-            {Object.entries(TIPE).map(([id, n]) => (
-              <option key={id} value={id}>
-                {n}
-              </option>
-            ))}
-          </select>
-          <select value={f.status} onChange={(e) => ubah('status', e.target.value)} aria-label="Filter status">
-            <option value="aktif">Aktif</option>
-            <option value="nonaktif">Nonaktif</option>
-            <option value="keluar">Keluar</option>
-            <option value="semua">Semua status</option>
-          </select>
+          <Saring jumlah={[f.departemen, f.tipe, f.status !== 'aktif'].filter(Boolean).length}>
+            <select value={f.departemen} onChange={(e) => ubah('departemen', e.target.value)} aria-label="Filter departemen">
+              <option value="">Semua departemen</option>
+              {(data?.departemen || []).map((d) => (
+                <option key={d}>{d}</option>
+              ))}
+            </select>
+            <select value={f.tipe} onChange={(e) => ubah('tipe', e.target.value)} aria-label="Filter tipe kontrak">
+              <option value="">Semua tipe</option>
+              {Object.entries(TIPE).map(([id, n]) => (
+                <option key={id} value={id}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <select value={f.status} onChange={(e) => ubah('status', e.target.value)} aria-label="Filter status">
+              <option value="aktif">Aktif</option>
+              <option value="nonaktif">Nonaktif</option>
+              <option value="keluar">Keluar</option>
+              <option value="semua">Semua status</option>
+            </select>
+          </Saring>
           <button className="btn" onClick={() => ekspor(daftar)} disabled={!daftar.length}>
             Ekspor
           </button>
@@ -563,7 +567,7 @@ function Detail({ api, id, onTutup, onEdit, onBerubah }) {
 
   const k = d?.karyawan;
   const baris = (label, isi) => (
-    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '1px solid #e4e4e7' }}>
+    <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '6px 0', borderBottom: '1px solid var(--tepi)' }}>
       <span className="adm-redup">{label}</span>
       <b style={{ textAlign: 'right', overflowWrap: 'anywhere' }}>{isi || '-'}</b>
     </div>
@@ -778,7 +782,7 @@ function KehadiranHarian({ api, onBerubah }) {
 
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
+      <section className="adm-alat">
         <div className="field" style={{ margin: 0 }}>
           <label htmlFor="kr-tgl">Tanggal</label>
           <input id="kr-tgl" type="date" value={tanggal} max={hariIniWib()} onChange={(e) => e.target.value && setTanggal(e.target.value)} />
@@ -892,7 +896,7 @@ function Rekap({ api }) {
   const kolom = Object.keys(HADIR);
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
+      <section className="adm-alat">
         <div className="field" style={{ margin: 0 }}>
           <label htmlFor="kr-bulan">Bulan</label>
           <input id="kr-bulan" type="month" value={bulan} onChange={(e) => e.target.value && setBulan(e.target.value)} />
@@ -972,7 +976,7 @@ function Cuti({ api, versi, onBerubah }) {
   if (error) return <Gagal apa="pengajuan cuti" pesan={error} onUlang={muat} />;
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+      <section className="adm-alat">
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter status pengajuan">
           <option value="semua">Semua pengajuan</option>
           <option value="menunggu">Menunggu persetujuan</option>
@@ -1178,7 +1182,7 @@ function Payroll({ api, onBerubah }) {
 
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 12, display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'end' }}>
+      <section className="adm-alat">
         <div className="field" style={{ margin: 0 }}>
           <label htmlFor="kr-periode">Periode</label>
           <input id="kr-periode" type="month" value={periode} onChange={(e) => e.target.value && setPeriode(e.target.value)} />
@@ -1327,7 +1331,7 @@ function Struktur({ api, versi, onBuka }) {
             </span>
           </span>
         </button>
-        {anak[k.id] && <ul style={{ listStyle: 'none', margin: 0, paddingLeft: 28, borderLeft: '2px solid var(--hitam)', marginLeft: 18 }}>{anak[k.id].map((x) => cabang(x, dalam + 1))}</ul>}
+        {anak[k.id] && <ul style={{ listStyle: 'none', margin: 0, paddingLeft: 28, borderLeft: '1px solid var(--tepi-kuat)', marginLeft: 18 }}>{anak[k.id].map((x) => cabang(x, dalam + 1))}</ul>}
       </li>
     );
   };

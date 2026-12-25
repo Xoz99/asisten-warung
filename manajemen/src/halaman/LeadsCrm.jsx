@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { rupiah, tgl, waktu } from '../lib/format.js';
-import { Gagal, Konfirmasi, Kosong, Memuat, Modal } from '../komponen/Ui.jsx';
+import { Gagal, Konfirmasi, Kosong, Memuat, Modal, Saring } from '../komponen/Ui.jsx';
 import LeadDetail from './LeadDetail.jsx';
 import { FotoAdmin } from '../komponen/FotoProfil.jsx';
 
@@ -105,9 +105,9 @@ export default function LeadsCrm({ api, tabs }) {
 
   return (
     <>
-      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between' }}>
-        {tabs}
-        <div className="adm-tombol" style={{ marginTop: 0, marginBottom: 22 }}>
+      <header className="adm-kepala">
+        <h1 className="db-judul">Leads Management</h1>
+        <div className="adm-tombol">
           <button className="btn" onClick={() => setImpor(true)}>
             Impor CSV
           </button>
@@ -118,7 +118,8 @@ export default function LeadsCrm({ api, tabs }) {
             + Tambah lead
           </button>
         </div>
-      </div>
+      </header>
+      {tabs}
 
       {/* Kartu per tahap (klik = saring) + total pipeline. */}
       <section className="adm-crm-tahap" aria-label="Pipeline per tahap">
@@ -126,7 +127,7 @@ export default function LeadsCrm({ api, tabs }) {
           const r = data?.ringkas.find((x) => x.tahap === t.id);
           return (
             <button key={t.id} className={`adm-crm-kartu tahap-${t.id}` + (tahap === t.id ? ' on' : '')} onClick={() => setTahap((x) => (x === t.id ? '' : t.id))} aria-pressed={tahap === t.id}>
-              <span className="adm-chip" style={{ alignSelf: 'flex-start', background: '#000', color: '#fff' }}>
+              <span className="adm-chip" style={{ alignSelf: 'flex-start', background: 'var(--panel-3)', color: 'var(--teks)' }}>
                 0{i + 1}. {t.nama}
               </span>
               <b className="p-num">{r ? r.n : '…'}</b>
@@ -144,33 +145,31 @@ export default function LeadsCrm({ api, tabs }) {
             Total pipeline
           </span>
           <b className="p-num">{rupiah(totalPipeline)}</b>
-          <span className="adm-redup" style={{ color: '#D4D4D8' }}>
+          <span className="adm-redup" style={{ color: 'var(--redup)' }}>
             {totalLead} lead masih jalan
           </span>
         </div>
       </section>
 
       {/* Toolbar: tampilan, cari, filter, urutan. */}
-      <section className="adm-kartu" style={{ marginBottom: 12 }}>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-          <div className="adm-toggle-tampil" role="group" aria-label="Tampilan">
-            {['tabel', 'kanban'].map((v) => (
-              <button key={v} className={tampilan === v ? 'on' : ''} onClick={() => setTampilan(v)} aria-pressed={tampilan === v}>
-                {v}
-              </button>
-            ))}
-          </div>
-          <form
-            style={{ flex: 1, minWidth: 200, display: 'flex' }}
-            onSubmit={(e) => {
-              e.preventDefault();
-              ubahFilter('q', cariKetik.trim());
-            }}
-          >
-            <input className="adm-input" value={cariKetik} onChange={(e) => setCariKetik(e.target.value)} placeholder="Cari perusahaan, PIC, email, telepon" aria-label="Cari lead" />
-          </form>
+      <section className="adm-alat">
+        <div className="adm-toggle-tampil" role="group" aria-label="Tampilan">
+          {['tabel', 'kanban'].map((v) => (
+            <button key={v} className={tampilan === v ? 'on' : ''} onClick={() => setTampilan(v)} aria-pressed={tampilan === v}>
+              {v}
+            </button>
+          ))}
         </div>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+        <form
+          style={{ flex: 1, minWidth: 200, display: 'flex' }}
+          onSubmit={(e) => {
+            e.preventDefault();
+            ubahFilter('q', cariKetik.trim());
+          }}
+        >
+          <input className="adm-input" value={cariKetik} onChange={(e) => setCariKetik(e.target.value)} placeholder="Cari perusahaan, PIC, email, telepon" aria-label="Cari lead" />
+        </form>
+        <Saring jumlah={['status', 'sumber', 'pemilik', 'nilai', 'periode'].filter((k) => f[k] !== FILTER_AWAL[k]).length}>
           {tampilan === 'tabel' && (
             <select value={f.status} onChange={(e) => ubahFilter('status', e.target.value)} aria-label="Status">
               {Object.entries(NAMA_STATUS).map(([k, v]) => (
@@ -210,19 +209,17 @@ export default function LeadsCrm({ api, tabs }) {
             <option value="30">30 hari</option>
             <option value="90">90 hari</option>
           </select>
-          <span className="adm-label" style={{ fontSize: 11, marginLeft: 'auto', border: '2px solid #000', padding: '6px 8px' }}>
-            {data ? `${data.total} hasil` : '…'}
-          </span>
-          {tampilan === 'tabel' && (
-            <select value={f.urut} onChange={(e) => ubahFilter('urut', e.target.value)} aria-label="Urutkan">
-              <option value="terbaru">Urut: terbaru</option>
-              <option value="terlama">Urut: terlama</option>
-              <option value="nilai_tinggi">Urut: nilai tertinggi</option>
-              <option value="nilai_rendah">Urut: nilai terendah</option>
-              <option value="nama">Urut: nama A-Z</option>
-            </select>
-          )}
-        </div>
+        </Saring>
+        {tampilan === 'tabel' && (
+          <select value={f.urut} onChange={(e) => ubahFilter('urut', e.target.value)} aria-label="Urutkan">
+            <option value="terbaru">Urut: terbaru</option>
+            <option value="terlama">Urut: terlama</option>
+            <option value="nilai_tinggi">Urut: nilai tertinggi</option>
+            <option value="nilai_rendah">Urut: nilai terendah</option>
+            <option value="nama">Urut: nama A-Z</option>
+          </select>
+        )}
+        <span className="adm-redup adm-alat-n">{data ? `${data.total} hasil` : '…'}</span>
       </section>
 
       {chipAktif.length > 0 && (
@@ -543,7 +540,7 @@ function Kanban({ leads, onBuka, onPindah }) {
                   {rupiah(isi.reduce((a, l) => a + (Number(l.nilai) || 0), 0))}
                 </span>
               </span>
-              <span className="adm-chip" style={{ background: '#000', color: '#fff' }} title={`${isi.length} lead`}>
+              <span className="adm-chip" style={{ background: 'var(--panel-3)', color: 'var(--teks)' }} title={`${isi.length} lead`}>
                 {isi.length}
               </span>
             </header>

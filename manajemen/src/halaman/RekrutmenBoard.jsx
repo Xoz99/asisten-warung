@@ -77,19 +77,6 @@ export default function Board({ api, versi, onBuka, setPesan, onUrutan }) {
 
   return (
     <>
-      <div className="rk-alat">
-        <button className="rk-toggle" aria-pressed={mine} onClick={() => setMine((x) => !x)}>
-          <span className="rk-sw" aria-hidden="true" />
-          Perlu aksi kamu <b className="adm-mono">{perluKamu}</b>
-        </button>
-        <input className="adm-input rk-cari" type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari nama, no. HP, kode" aria-label="Cari kandidat" />
-        {data.slotKosong === 0 && (
-          <a className="adm-chip kuning" href="#/rekrutmen/jadwal">
-            Slot interview kosong 0, isi ketersediaan
-          </a>
-        )}
-      </div>
-
       {/* Corong = SEPANJANG WAKTU (semua lamaran yang pernah sampai tahap itu, termasuk yang udah keluar/lanjut) -
           beda sama angka di kepala kolom board yang cuma kandidat yang SEKARANG ada di situ. */}
       <div className="rk-funnel" aria-label="Funnel rekrutmen sepanjang waktu">
@@ -104,6 +91,19 @@ export default function Board({ api, versi, onBuka, setPesan, onUrutan }) {
             <i style={{ width: `${data.funnel[0] ? (data.funnel[i] / data.funnel[0]) * 100 : 0}%` }} />
           </div>
         ))}
+      </div>
+
+      <div className="rk-alat">
+        <button className="rk-toggle" aria-pressed={mine} onClick={() => setMine((x) => !x)}>
+          <span className="rk-sw" aria-hidden="true" />
+          Perlu aksi kamu <b className="adm-mono">{perluKamu}</b>
+        </button>
+        <input className="adm-input rk-cari" type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari nama, no. HP, kode" aria-label="Cari kandidat" />
+        {data.slotKosong === 0 && (
+          <a className="adm-chip kuning" href="#/rekrutmen/jadwal">
+            Slot interview kosong 0, isi ketersediaan
+          </a>
+        )}
       </div>
 
       {berikut && (
@@ -355,7 +355,7 @@ export function DetailKandidat({ api, id, urutan = [], onTutup, onBerubah, onBuk
     <div className="rk-laci">
       <aside className="rk-panel" aria-label="Detail kandidat" tabIndex={-1} ref={ref}>
         <div className="rk-panel-atas">
-          <span className="adm-mono">DETAIL KANDIDAT{l ? ` - ${l.kode}` : ''}</span>
+          <span className="adm-mono">Detail kandidat{l ? ` - ${l.kode}` : ''}</span>
           <span className="rk-nav">
             {urutan.length > 1 && (
               <>

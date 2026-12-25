@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makalin Ops: 3 pilihan gaya</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;overflow-x:clip}
+body{background:#D9DADC;color:#1b1c1f;font:14px/1.5 Poppins,sans-serif}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;cursor:pointer}
+button:focus-visible{outline:2px solid #1D4ED8;outline-offset:2px}
+h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
+.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* pemilih */
+.pilih{position:sticky;top:0;z-index:9;background:#D9DADC;padding:14px 24px;display:flex;gap:10px 28px;align-items:center;flex-wrap:wrap}
+.pilih div{display:flex;gap:4px;background:#C9CBCE;border-radius:12px;padding:4px}
+.pilih button{padding:9px 16px;border-radius:9px;font-size:13px}
+.pilih button[aria-pressed=true]{background:#fff}
+.pilih p{font-size:12.5px;color:#4a4d52}
+.isi{max-width:1420px;margin:0 auto;padding:8px 24px 60px}
+.ket{max-width:760px;margin:6px 0 18px}.ket h2{font-size:20px;font-weight:500}.ket p{color:#4a4d52;font-size:13.5px}
+.geser{overflow-x:auto;border-radius:18px}
+.layar{width:100%;min-width:1180px;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:13.5px}
+.hp-baris{display:flex;flex-wrap:wrap;gap:30px;margin-top:34px;justify-content:center}
+.hp-baris figure{margin:0}.hp-baris figcaption{font-size:12.5px;color:#4a4d52;margin:0 0 8px 6px}
+.hp{width:360px;height:740px;border-radius:30px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--f);font-size:13.5px;position:relative;display:flex;flex-direction:column}
+
+/* bersama: isi yang sama, wujudnya diatur tiap gaya */
+.redup{color:var(--redup);font-size:12px}
+.app b,.app h3,.app strong{font-weight:var(--tebal)}
+.app h3{font-size:14.5px}
+.kep{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.kep span{color:var(--link);font-size:12px}
+.sub{font-size:12px;color:var(--redup);margin:14px 0 2px}
+.brs{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:9px 0;border-top:1px solid var(--garis)}
+.sub+ul>.brs:first-child,.kep+ul>.brs:first-child{border-top:0}
+.brs>:last-child{text-align:right;flex:none}
+.wa{border:1px solid var(--tepi);border-radius:var(--rb);padding:6px 11px;font-size:12px}
+.tahap{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:7px 0}
+.tahap i{grid-column:1/-1;height:var(--tb);background:var(--jalur);border-radius:var(--rt);overflow:hidden}
+.tahap i u{display:block;height:100%;background:var(--batang);border-radius:var(--rt)}
+.graf{width:100%;height:auto;display:block}.graf text{fill:var(--redup);font-size:11px;font-family:var(--f)}
+.leg{display:flex;gap:16px;font-size:12px;color:var(--redup)}.leg i{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:var(--rt)}
+table{width:100%;border-collapse:collapse}
+th{font-weight:var(--tebal);font-size:12px;color:var(--redup);text-align:left;padding:10px 12px}
+td{padding:11px 12px;border-top:1px solid var(--garis)}
+.ka{text-align:right}
+.tag{display:inline-block;font-size:12px;padding:3px 9px;border-radius:var(--rb);background:var(--jalur)}
+.tag.trial{background:var(--t1);color:var(--t1f)}.tag.konversi{background:var(--t2);color:var(--t2f)}.tag.stuck{background:var(--t3);color:var(--t3f)}
+.alat{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+.cari{flex:1;max-width:300px;border:1px solid var(--tepi);border-radius:var(--rb);padding:8px 13px;color:var(--redup);background:var(--putih)}
+.tbl{border:1px solid var(--tepi);border-radius:var(--rb);padding:8px 14px;background:var(--putih)}
+.tbl.utama{background:var(--utama);color:var(--utamaf);border-color:var(--utama)}
+.alat .jauh{margin-left:auto}
+.stg{display:grid;grid-template-columns:repeat(5,1fr);margin-bottom:16px}
+.stg strong{display:block;font-size:19px;font-weight:500}
+.ava{width:34px;height:34px;border-radius:var(--ra);display:grid;place-items:center;background:var(--jalur);font-size:12px;flex:none}
+.logo{width:34px;height:34px;border-radius:var(--ra);background:#fff;object-fit:contain;padding:4px;flex:none}
+nav svg,.ik{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.atas{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.atas h2{font-size:21px;font-weight:500}
+.atas div{display:flex;gap:12px;align-items:center}
+
+/* hp bersama */
+.hbar{display:flex;justify-content:space-between;align-items:center;padding:18px 18px 10px}
+.hbar>span:not(.ava){display:flex;align-items:center;gap:9px}
+.hisi{flex:1;overflow:hidden;padding:4px 16px 0}
+.salam{font-size:19px}.salam+p{margin-bottom:14px}
+.tiga{display:grid;grid-template-columns:repeat(3,1fr)}
+.tiga strong{display:block;font-size:22px;font-weight:500;line-height:1.25}
+.tiga span{font-size:11.5px;color:var(--redup);line-height:1.35;display:block}
+.dock{display:flex}.dock span{display:grid;justify-items:center;gap:2px;font-size:11px}
+.hp .link{display:flex;justify-content:space-between;align-items:center}
+.masuk{display:flex;flex-direction:column;height:100%}
+.fld{display:block;margin-bottom:12px;font-size:12px;color:var(--redup)}
+.fld span{display:block;border:1px solid var(--tepi);border-radius:var(--rb);padding:11px 13px;font-size:13.5px;color:var(--ink);background:var(--putih);margin-top:5px}
+.besar{display:block;text-align:center;border-radius:var(--rb);padding:12px;background:var(--utama);color:var(--utamaf);font-weight:var(--tebal)}
+
+/* ============ A: senada Asisten Warung ============ */
+.A{--f:Poppins,sans-serif;--tebal:500;--bg:#ECECE9;--ink:#1b1c1f;--redup:#66686d;--putih:#fff;--garis:#EDEDEA;--tepi:#DCDCD8;--link:#1b1c1f;--jalur:#F0F0ED;--batang:#26272B;--tb:6px;--rt:4px;--rb:12px;--ra:12px;--utama:#1b1c1f;--utamaf:#fff;--t1:#FFF1AE;--t1f:#5c4a00;--t2:#DDF1E3;--t2f:#1c5c35;--t3:#FBE1DD;--t3f:#96291b}
+.A.layar{display:grid;grid-template-columns:216px 1fr;padding:16px;gap:22px}
+.A .samping{background:#1b1c1f;color:#B9BAC0;border-radius:24px;padding:20px 12px;align-self:start}
+.A .ava{background:#fff}
+.A .merek{display:flex;gap:10px;align-items:center;color:#fff;padding:0 8px 20px}
+.A .samping .redup{color:#9A9CA3}
+.A .nv{display:flex;gap:11px;align-items:center;width:100%;padding:9px 12px;border-radius:12px;font-size:13px}
+.A .nv.on{background:#2C2D32;color:#fff}.A .nv.on svg{color:#FFD400}
+.A .gr{margin-top:12px;padding-top:12px;border-top:1px solid #2C2D32}
+.A .hr{font-size:11.5px;padding:10px 12px 3px;color:#9A9CA3}
+.A .pnl{background:#fff;border-radius:22px;padding:20px 22px}
+.A .grid{display:grid;grid-template-columns:1.55fr 1fr;gap:14px}
+.A .angka{font-size:32px;font-weight:500;letter-spacing:-.02em;line-height:1.3}
+.A .stat{padding:14px 0;border-top:1px solid var(--garis);display:flex;justify-content:space-between;gap:10px;align-items:center}
+.A .stat:first-child{border:0;padding-top:0}.A .stat strong{font-size:20px;font-weight:500}
+.A .stg{gap:10px}.A .stg>div{background:#fff;border-radius:16px;padding:13px 16px}
+.A .stg>div:nth-child(1){background:#1b1c1f;color:#fff}.A .stg>div:nth-child(1) .redup{color:#B9BAC0}
+.A.hp .tiga{background:#fff;border-radius:20px;padding:15px 16px;gap:10px}
+.A.hp .kotak{background:#fff;border-radius:20px;padding:14px 16px;margin-top:10px}
+.A.hp .hasilku{background:#1b1c1f;color:#fff}.A.hp .hasilku .redup{color:#B9BAC0}
+.A .dockw{padding:10px 14px 16px;display:flex;gap:8px}
+.A .dock{flex:1;background:#1b1c1f;color:#B9BAC0;border-radius:22px;padding:11px 8px;justify-content:space-around}
+.A .dock .on{color:#fff}.A .dock .on svg{color:#FFD400}
+.A .pojok{width:62px;border-radius:22px;background:#FFD400;color:#1b1c1f;display:grid;place-items:center;align-content:center;font-size:11px}
+.A .mhero{flex:1;display:flex;align-items:flex-end;gap:12px;padding:24px;background:#1b1c1f;color:#fff}
+.A .mform{background:var(--bg);padding:26px 22px 30px;border-radius:26px 26px 0 0;margin-top:-24px}
+.A .mhero{padding-bottom:52px}
+
+/* ============ B: Makalin dirapihin ============ */
+.B{--f:"Space Grotesk",sans-serif;--tebal:700;--bg:#FAFAF5;--ink:#111;--redup:#5a5a55;--putih:#fff;--garis:#dedcd3;--tepi:#111;--link:#1D4ED8;--jalur:#EFEDE3;--batang:#1D4ED8;--tb:12px;--rt:0;--rb:0;--ra:0;--utama:#1D4ED8;--utamaf:#fff;--t1:#FACC15;--t1f:#111;--t2:#A7E8C3;--t2f:#0d3b22;--t3:#F9C6BE;--t3f:#7a1a0d}
+.B.layar{display:grid;grid-template-columns:208px 1fr}
+.B .samping{border-right:1px solid #111;background:#fff;padding-bottom:30px}
+.B .merek{display:flex;gap:10px;align-items:center;padding:16px;background:#1D4ED8;color:#fff}.B .merek .redup{color:#DCE6FF}
+.B .nv{display:flex;gap:11px;align-items:center;width:100%;padding:10px 16px;font-size:13.5px}
+.B .nv.on{background:#FACC15;font-weight:700}
+.B .gr{border-top:1px solid #111}.B .hr{font-size:12px;padding:10px 16px 2px;color:var(--redup)}
+.B .main{padding:20px 26px 30px}
+.B .strip{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;border:1px solid #111;background:#fff}
+.B .strip>div{padding:16px 18px;border-left:1px solid #111}.B .strip>div:first-child{border:0;background:#1D4ED8;color:#fff}
+.B .strip>div:first-child .redup{color:#DCE6FF}
+.B .strip strong{display:block;font-size:25px;font-weight:500;letter-spacing:-.02em;line-height:1.5}
+.B .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.B .pnl{border:1px solid #111;background:#fff;padding:0 18px 14px}
+.B .pnl>.kep{margin:0 -18px 10px;padding:10px 18px;border-bottom:1px solid #111}
+.B .pnl.k>.kep{background:#FACC15}
+.B .stg{border:1px solid #111;background:#fff}.B .stg>div{padding:12px 16px;border-left:1px solid #111}.B .stg>div:first-child{border-left:0;background:#FACC15}.B .stg>div:first-child .redup{color:#3d3200}
+.B .tabel{border:1px solid #111;background:#fff}.B th{border-bottom:1px solid #111}.B tbody tr:first-child td{border-top:0}
+.B.hp .hbar{background:#1D4ED8;color:#fff;padding-bottom:14px}.B.hp .hisi{padding-top:16px}
+.B.hp .tiga{border:1px solid #111;background:#fff}.B.hp .tiga>div{padding:11px 12px;border-left:1px solid #111}.B.hp .tiga>div:first-child{border:0}
+.B.hp .kotak{border:1px solid #111;background:#fff;padding:13px 14px;margin-top:12px}.B.hp .hasilku{background:#FACC15}.B.hp .hasilku .redup{color:#3d3200}
+.B .dock{border-top:1px solid #111;background:#fff;padding:0 4px 8px;align-items:stretch}.B .dock span{flex:1;padding:10px 0}
+.B .dock .on{color:#1D4ED8;font-weight:700}.B .dock .ct{background:#1D4ED8;color:#fff}
+.B .mhero{flex:1;background:#1D4ED8;color:#fff;padding:24px;display:flex;align-items:center;gap:12px}
+.B .mform{background:#fff;border-top:1px solid #111;padding:24px 22px 34px}
+
+/* ============ C: lembar kerja ============ */
+.C{--f:"Hanken Grotesk",sans-serif;--tebal:600;--bg:#fff;--ink:#14231c;--redup:#5b6a62;--putih:#fff;--garis:#E3E9E5;--tepi:#C9D4CD;--link:#0B5D41;--jalur:#E8EFEB;--batang:#0B5D41;--tb:3px;--rt:2px;--rb:7px;--ra:50%;--utama:#0B5D41;--utamaf:#fff;--t1:#FBF0D3;--t1f:#6a4a00;--t2:#DCEFE5;--t2f:#0B5D41;--t3:#F8E2DC;--t3f:#8d2f1a}
+.C.layar{font-size:14px}
+.C .topn{display:flex;align-items:center;gap:20px;padding:0 28px;border-bottom:1px solid var(--garis)}
+.C .topn nav{display:flex;gap:18px;flex:1}
+.C .nv{padding:19px 0 17px;font-size:13.5px;color:var(--redup);border-bottom:2px solid transparent;white-space:nowrap}
+.C .nv.on{color:var(--ink);border-color:#0B5D41}
+.C .logo{border:1px solid var(--garis)}
+.C .badan{display:grid;grid-template-columns:1fr 348px}
+.C .kiri{padding:26px 34px 34px 28px}
+.C .kanan{background:#F2F6F3;padding:26px 26px 34px}
+.C .kiri h2{font-size:24px;font-weight:500;letter-spacing:-.01em;margin-bottom:4px}
+.C .bag{margin-top:26px}
+.C .kas{padding-bottom:18px;border-bottom:1px solid #D5DFD9}.C .kas strong{display:block;font-size:30px;font-weight:500;letter-spacing:-.02em;line-height:1.35}
+.C .kanan .brs{border-color:#D5DFD9}.C .kanan .jalur,.C .kanan .tahap i{background:#D9E4DD}
+.C .bdua{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.C .penuh{padding:26px 28px 34px}
+.C .stg{border-bottom:1px solid var(--garis);margin-bottom:20px}.C .stg>div{padding:0 18px 14px 0;border-bottom:2px solid transparent;margin-bottom:-1px}.C .stg>div:first-child{border-color:#0B5D41}
+.C.hp .tiga{padding:12px 0 14px;border-bottom:1px solid var(--garis);gap:12px}
+.C.hp .kotak{padding:13px 0;border-bottom:1px solid var(--garis)}
+.C.hp .hasilku{background:#F2F6F3;margin:0 -16px;padding:14px 16px}
+.C .bawah{border-top:1px solid var(--garis);padding:12px 16px 14px;background:#fff}
+.C .dock{justify-content:space-between;padding:12px 6px 0;color:var(--redup)}.C .dock span{font-size:12.5px}.C .dock svg{display:none}.C .dock .on{color:#0B5D41;font-weight:600}
+.C .mhero{padding:70px 26px 30px;display:flex;align-items:center;gap:12px}.C .mform{padding:0 26px;flex:1}
+</style>
+</head>
+<body>
+<div class="pilih">
+  <div id="gaya"></div><div id="hal"></div>
+  <p>Semua nama dan angka di sini cuma contoh.</p>
+</div>
+<div class="isi" id="isi"></div>
+<script>
+const I={
+dashboard:'<path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z"/>',leads:'<path d="M3 5h18l-7 8v6l-4 2v-8z"/>',
+lapangan:'<path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><path d="M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>',
+katalog:'<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',rekrutmen:'<path d="M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 11-3.3M18 14v7M14.5 17.5h7"/>',
+karyawan:'<path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M22 21v-1a6 6 0 0 0-4-5.6"/>',
+keuangan:'<path d="M3 6h16v14H3zM3 6l13-3v3M15 12h6v4h-6z"/>',artifact:'<path d="M3 5h7l2 2h9v13H3z"/>',ai:'<path d="M4 5h16v11H10l-5 4v-4H4z"/>',
+kantor:'<path d="M4 21V4h11v17M15 9h5v12M2 21h20M8 8h3M8 12h3M8 16h3"/>',notifikasi:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/>',
+pengaturan:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/>',profile:'<path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM4 21v-1a8 8 0 0 1 16 0v1"/>',
+beranda:'<path d="M3 11l9-7 9 7M5 10v10h14V10"/>',toko:'<path d="M4 9l1.5-5h13L20 9M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0zM5 13v7h14v-7"/>',
+catat:'<path d="M12 5v14M5 12h14"/>',riwayat:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',contekan:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11"/>'};
+const ik=n=>`<svg class="ik" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const logo='<img class="logo" src="../manajemen/public/logo-konsulin.png" alt="Logo Konsulin">';
+const rp=n=>'Rp '+n.toLocaleString('id-ID');
+const G=[['A','Senada Asisten Warung'],['B','Makalin dirapihin'],['C','Lembar kerja']];
+const KET={A:'Satu keluarga sama app warung: Poppins, sidebar gelap ngambang, panel putih tanpa garis, kuning cuma buat penanda. Uang masuk dan grafiknya jadi satu.',
+B:'Identitas Makalin sekarang tetap ada (Space Grotesk, biru, kuning, kotak tegas), tapi garisnya tipis, bayangan tebal dan huruf kapitalnya hilang.',
+C:'Paling tenang. Menu di atas, nggak ada kotak-kotak, dan yang perlu dikerjain hari ini jadi isi utama. Angka pindah ke samping.'};
+const TAHAP=[['Awareness',9,42e6],['Trial 7 hari',6,31e6],['Konversi',4,28e6],['Repeat order',3,19e6],['Stuck',2,8e6]];
+const NAV1=[['dashboard','Dashboard'],['leads','Leads'],['lapangan','Sales Lapangan'],['katalog','Katalog barang'],0,['rekrutmen','Rekrutmen'],['karyawan','Karyawan'],['keuangan','Keuangan']];
+const NAV2=[['artifact','Artifact'],['ai','AI Chat'],['kantor','Kantor Konsulin']],NAV3=[['notifikasi','Notifikasi'],['pengaturan','Pengaturan'],['profile','Profile']];
+let g=(location.hash[1]||'A').toUpperCase(),h=location.hash.slice(3)||'dashboard'; if(!KET[g])g='A';
+
+const nv=(x,ikon=1)=>x===0?'<div class="hr">HR</div>':['dashboard','leads'].includes(x[0])
+  ?`<button class="nv${h===x[0]?' on':''}" data-hal="${x[0]}">${ikon?ik(x[0]):''}${x[1]}</button>`:`<div class="nv">${ikon?ik(x[0]):''}${x[1]}</div>`;
+const samping=()=>`<aside class="samping"><div class="merek">${logo}<div>Makalin Ops<div class="redup">Workspace internal</div></div></div><nav>${NAV1.map(x=>nv(x)).join('')}<div class="gr">${NAV2.map(x=>nv(x)).join('')}</div><div class="gr">${NAV3.map(x=>nv(x)).join('')}</div></nav></aside>`;
+const atas=t=>`<div class="atas"><h2>${t}</h2><div>${ik('notifikasi')}<span class="ava">RA</span></div></div>`;
+const kep=(t,l)=>`<div class="kep"><h3>${t}</h3>${l?`<span>${l}</span>`:''}</div>`;
+const brs=(a,b,c)=>`<li class="brs"><div><b>${a}</b><div class="redup">${b}</div></div><div>${c}</div></li>`;
+const trial=()=>`<p class="sub">Trial habis, belum bayar (2)</p><ul>${brs('Warung Bu Tini','Trial habis 22 Des, sales SLS-04','<span class="wa">WA 0812-0000-0001</span>')}${brs('Toko Sumber Rejeki','Trial habis 21 Des, sales SLS-02','<span class="wa">WA 0812-0000-0002</span>')}</ul>`;
+const tagih=()=>`<p class="sub">Tagihan belum dibayar (3)</p><ul>${[['Warung Berkah','Paket bulanan, dibuat 2 jam lalu',149000],['Kios Pak Darto','Paket bulanan, dibuat kemarin',149000],['Toko Melati','Paket tahunan, dibuat 3 hari lalu',499000]].map(x=>brs(x[0],x[1],`<b class="n">${rp(x[2])}</b>`)).join('')}</ul>`;
+const tahap=()=>TAHAP.map(t=>`<div class="tahap"><span>${t[0]} <span class="redup">${t[1]} lead</span></span><span class="n">${rp(t[2])}</span><i><u style="width:${t[1]/9*100}%"></u></i></div>`).join('');
+const sales=()=>`<ul>${[['Dimas','SLS-02, 14 warung, 9 pernah bayar',4470000],['Putri','SLS-04, 11 warung, 6 pernah bayar',2980000],['Yoga','SLS-01, 8 warung, 4 pernah bayar',1490000]].map((x,i)=>brs(`${i+1}. ${x[0]}`,x[1],`<span class="n">${rp(x[2])}</span>`)).join('')}</ul>`;
+const log=()=>`<ul>${[['Rani nambah lead CRM','Toko Melati','12 menit lalu'],['Bagas nyatat pengeluaran','Transport sales','1 jam lalu'],['Rani memperpanjang lisensi','Warung Berkah','3 jam lalu']].map(x=>brs(x[0],x[1],`<span class="redup">${x[2]}</span>`)).join('')}</ul>`;
+const WG={A:['#26272B','#F0C400'],B:['#1D4ED8','#FB923C'],C:['#0B5D41','#D3A54A']};
+function graf(t=200,W=660){const d=[['Jul',9.2,7.1],['Agu',11,8.4],['Sep',10.4,9],['Okt',13.6,9.8],['Nov',15.9,12.1],['Des',18.4,11.2]],y=v=>10+(t-36)*(1-v/20),w=(W-40)/6,b=g==='B'?26:g==='C'?9:16,r=g==='B'?0:g==='C'?1:5;
+ return `<svg class="graf" viewBox="0 0 ${W} ${t}" role="img" aria-label="Uang masuk dan keluar 6 bulan, data contoh">${[0,10,20].map(v=>`<line x1="40" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="${v?.1:.35}"/><text x="32" y="${y(v)+4}" text-anchor="end">${v?v+' jt':0}</text>`).join('')}${d.map((k,i)=>{const c=40+i*w+w/2;return [1,2].map(j=>`<rect x="${j===1?c-b-1.5:c+1.5}" y="${y(k[j])}" width="${b}" height="${y(0)-y(k[j])}" rx="${r}" fill="${WG[g][j-1]}"/>`).join('')+`<text x="${c}" y="${t-6}" text-anchor="middle">${k[0]}</text>`}).join('')}</svg>`}
+const leg=()=>`<div class="leg"><span><i style="background:${WG[g][0]}"></i>Masuk</span><span><i style="background:${WG[g][1]}"></i>Keluar</span></div>`;
+
+const LEAD=[['LD-1042','Toko Melati','Bu Ratna','0812-0000-0011','Referral','Konversi','konversi',12e6],['LD-1041','Grosir Maju Jaya','Pak Hendra','0812-0000-0012','WhatsApp','Trial 7 hari','trial',18e6],['LD-1039','Kios Pak Darto','Pak Darto','0812-0000-0013','Cold call','Trial 7 hari','trial',4500000],['LD-1036','Koperasi Sejahtera','Bu Wulan','0812-0000-0014','Pameran','Awareness','',25e6],['LD-1033','Warung Berkah','Bu Sri','0812-0000-0015','Referral','Repeat order','',6e6],['LD-1028','Minimarket Anugerah','Pak Joko','0812-0000-0016','Website','Stuck','stuck',5e6],['LD-1025','Toko Sinar Pagi','Bu Lestari','0812-0000-0017','Instagram','Awareness','',7500000]];
+const leads=()=>`<div class="stg">${TAHAP.map(t=>`<div><span>${t[0]}</span><strong>${t[1]}</strong><span class="redup n">${rp(t[2])}</span></div>`).join('')}</div>
+<div class="alat"><span class="cari">Cari perusahaan, PIC, atau nomor</span><span class="tbl">Filter</span><span class="tbl">Tabel</span><span class="tbl">Kanban</span><span class="tbl jauh">Impor CSV</span><span class="tbl">Ekspor</span><span class="tbl utama">Tambah lead</span></div>
+<div class="tabel pnl0"><table><thead><tr><th>ID lead</th><th>Perusahaan / PIC</th><th>Kontak</th><th>Sumber</th><th>Tahap</th><th class="ka">Nilai est.</th></tr></thead><tbody>${LEAD.map(l=>`<tr><td class="redup n">${l[0]}</td><td><b>${l[1]}</b><div class="redup">${l[2]}</div></td><td class="n">${l[3]}</td><td>${l[4]}</td><td><span class="tag ${l[6]}">${l[5]}</span></td><td class="ka n">${rp(l[7])}</td></tr>`).join('')}</tbody></table></div>`;
+
+const DASH={
+A:()=>`<div class="grid"><section class="pnl"><div class="kep"><span class="redup">Pemasukan Desember 2026</span>${leg()}</div><div class="angka n">${rp(18450000)}</div><p class="redup" style="margin-bottom:14px">Keluar ${rp(11200000)}, saldo kas ${rp(64300000)}</p>${graf(330)}</section>
+<section class="pnl"><div class="stat"><div>Warung berlangganan<div class="redup">12 lagi trial, 9 daftar 30 hari terakhir</div></div><strong>47</strong></div><div class="stat"><div>Tagihan menunggu<div class="redup">${rp(797000)} belum dibayar</div></div><strong>3</strong></div><div class="stat"><div>Pipeline CRM<div class="redup">24 lead masih jalan</div></div><strong class="n">${rp(128e6)}</strong></div><div class="stat" style="display:block">${kep('Sales bulan ini')}${sales()}</div></section>
+<section class="pnl">${kep('Perlu ditindaklanjuti')}${trial()}${tagih()}</section><section class="pnl">${kep('Pipeline CRM per tahap','Buka CRM')}${tahap()}</section><section class="pnl" style="grid-column:1/-1">${kep('Aktivitas tim terbaru','Semua aktivitas')}${log()}</section></div>`,
+B:()=>`<div class="strip"><div>Pemasukan Desember<strong class="n">${rp(18450000)}</strong><span class="redup">Keluar ${rp(11200000)}, saldo ${rp(64300000)}</span></div><div>Berlangganan<strong>47</strong><span class="redup">12 lagi trial, 9 daftar 30 hari terakhir</span></div><div>Tagihan menunggu<strong>3</strong><span class="redup">${rp(797000)} belum dibayar</span></div><div>Pipeline CRM<strong class="n">128 jt</strong><span class="redup">24 lead masih jalan</span></div></div>
+<div class="grid"><section class="pnl k">${kep('Perlu ditindaklanjuti')}${trial()}${tagih()}</section><section class="pnl">${kep('Pipeline CRM per tahap','Buka CRM')}${tahap()}</section>
+<section class="pnl" style="grid-column:1/-1">${kep('Uang masuk vs keluar, 6 bulan terakhir','Detail keuangan')}${leg()}${graf(200,1000)}</section><section class="pnl">${kep('Sales bulan ini')}${sales()}</section><section class="pnl">${kep('Aktivitas tim terbaru','Semua aktivitas')}${log()}</section></div>`,
+C:()=>`<div class="badan"><div class="kiri"><h2>5 hal perlu ditindaklanjuti</h2><div>${trial()}${tagih()}</div><section class="bag">${kep('Uang masuk vs keluar, 6 bulan terakhir','Detail keuangan')}${leg()}${graf(190,800)}</section><section class="bag bdua"><div>${kep('Sales bulan ini')}${sales()}</div><div>${kep('Aktivitas tim terbaru','Semua aktivitas')}${log()}</div></section></div>
+<aside class="kanan"><div class="kas">Pemasukan Desember 2026<strong class="n">${rp(18450000)}</strong><span class="redup">Keluar ${rp(11200000)}<br>Saldo kas ${rp(64300000)}</span></div><ul>${brs('Warung berlangganan','12 trial, 9 daftar 30 hari terakhir','<b>47</b>')}${brs('Tagihan menunggu',rp(797000)+' belum dibayar','<b>3</b>')}${brs('Pipeline CRM','24 lead masih jalan',`<b class="n">${rp(128e6)}</b>`)}</ul><section class="bag">${kep('Per tahap','Buka CRM')}${tahap()}</section></aside></div>`};
+
+const desktop=()=>{const t=h==='leads'?'Leads':'Dashboard',b=h==='leads'?leads():DASH[g]();
+ if(g==='C')return `<div class="app layar C"><header class="topn">${logo}<nav>${[...NAV1.filter(Boolean),...NAV2].map(x=>nv(x,0)).join('')}</nav>${ik('notifikasi')}${ik('pengaturan')}<span class="ava">RA</span></header>${h==='leads'?`<div class="penuh">${b}</div>`:b}</div>`;
+ return `<div class="app layar ${g}">${samping()}<main class="main">${atas(t)}${g==='A'&&h==='leads'?b.replace('tabel pnl0','pnl" style="padding:8px 12px'):b}</main></div>`};
+const dk=(a,x='')=>`<span class="${x}">${ik(a)}${a[0].toUpperCase()+a.slice(1)}</span>`;
+const dock=()=>g==='A'?`<div class="dockw"><div class="dock">${dk('beranda','on')}${dk('toko')}${dk('riwayat')}${dk('contekan')}</div><div class="pojok">${ik('catat')}Catat</div></div>`
+ :g==='B'?`<div class="dock">${dk('beranda','on')}${dk('toko')}${dk('catat','ct')}${dk('riwayat')}${dk('contekan')}</div>`
+ :`<div class="bawah"><span class="besar">Catat kunjungan</span><div class="dock">${dk('beranda','on')}${dk('toko')}${dk('riwayat')}${dk('contekan')}</div></div>`;
+const hpSales=()=>`<div class="app hp ${g}"><header class="hbar"><span>${logo}<span>Makalin <b>Sales</b></span></span><span class="ava" style="color:var(--ink)">DM</span></header><div class="hisi"><p class="salam">Siang, <b>Dimas</b></p><p class="redup">Jumat, 25 Desember</p>
+<section class="tiga"><div><strong>6</strong><span>kunjungan hari ini</span></div><div><strong>2</strong><span>berhasil hari ini</span></div><div><strong>9</strong><span>toko berlangganan</span></div></section>
+<section class="kotak hasilku"><div class="redup">Penghasilan bulan ini</div><div class="n" style="font-size:21px">${rp(1340000)}</div></section>
+<section class="kotak link"><div><b>2 toko mau habis minggu ini</b><div class="redup">Warung Berkah, Kios Pak Darto</div></div><span class="wa">Ingatkan</span></section>
+<section class="kotak link"><div><div class="redup">Kode kamu</div><b>SLS-02</b></div><span style="display:flex;gap:6px"><span class="wa">Salin</span><span class="wa">QR</span></span></section>
+<section class="kotak"><div class="kep"><b>Terakhir dicatat</b><span>Lihat semua</span></div><div>"Nanti dulu, masih pakai buku"</div><div class="redup">Harga, 25 Des, 1 foto</div></section></div>${dock()}</div>`;
+const hpMasuk=()=>`<div class="app hp ${g}"><div class="masuk"><div class="mhero">${logo}<div style="font-size:20px;line-height:1.2">Makalin<div style="font-size:12px">by konsulin</div></div></div><div class="mform"><h3 style="font-size:20px">Masuk</h3><p class="redup" style="margin:3px 0 18px">Pakai akun yang dikasih admin: tim manajemen atau sales.</p><label class="fld">Username<span>dimas</span></label><label class="fld">Password<span>••••••••</span></label><p style="margin:2px 0 16px">Ingat saya</p><span class="besar">Masuk</span></div></div></div>`;
+function gambar(){location.replace('#'+g+'-'+h);
+ gaya.innerHTML=G.map(x=>`<button data-gaya="${x[0]}" aria-pressed="${x[0]===g}">${x[0]}. ${x[1]}</button>`).join('');
+ hal.innerHTML=[['dashboard','Dashboard'],['leads','Leads']].map(x=>`<button data-hal="${x[0]}" aria-pressed="${x[0]===h}">${x[1]}</button>`).join('');
+ isi.innerHTML=`<div class="ket"><h2>${g}. ${G.find(x=>x[0]===g)[1]}</h2><p>${KET[g]}</p></div><div class="geser">${desktop()}</div><div class="hp-baris"><figure><figcaption>App sales di HP</figcaption>${hpSales()}</figure><figure><figcaption>Halaman masuk</figcaption>${hpMasuk()}</figure></div>`}
+const gaya=document.getElementById('gaya'),hal=document.getElementById('hal'),isi=document.getElementById('isi');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gaya],[data-hal]');if(!b)return;if(b.dataset.gaya)g=b.dataset.gaya;if(b.dataset.hal)h=b.dataset.hal;gambar()});
+gambar();
+</script>
+</body>
+</html>

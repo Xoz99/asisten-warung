@@ -10,12 +10,11 @@ import { keWebp } from '../lib/gambar.js';
 import { DAFTAR_BANK, EWALLET, samarRekening, statusRekening } from '../lib/bank.js';
 
 // Tampilan khusus akun peran sales: app HP buat di lapangan, beda dari panel admin. Nggak ada sidebar; menu di bawah
-// (Beranda, Toko, Catat, Riwayat, Contekan) biar gampang dipencet satu tangan. Datanya dari API /lapangan/* yang sama,
+// (Beranda, Toko, Riwayat, Contekan) + tombol Catat misah di pojok kanan biar gampang dipencet satu tangan. Datanya dari API /lapangan/* yang sama,
 // dan server tetap ngunci akun sales cuma ke data miliknya (RUTE_SALES di server/auth.js).
 const MENU = [
   { id: 'beranda', nama: 'Beranda' },
   { id: 'toko', nama: 'Toko' },
-  { id: 'catat', nama: 'Catat' },
   { id: 'riwayat', nama: 'Riwayat' },
   { id: 'contekan', nama: 'Contekan' },
 ];
@@ -29,10 +28,10 @@ function bacaHalaman() {
 
 // Ikon menu bawah: bentuk sederhana yang gampang dikenali (sales nggak selalu sempat baca label di jalan).
 function Ikon({ nama }) {
-  const p = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
+  const p = { width: 24, height: 24, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true };
   if (nama === 'beranda') return <svg {...p}><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /></svg>;
   if (nama === 'toko') return <svg {...p}><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9h16v2a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z" /><path d="M5 13v7h14v-7" /></svg>;
-  if (nama === 'catat') return <svg {...p} strokeWidth={3}><path d="M12 5v14M5 12h14" /></svg>;
+  if (nama === 'catat') return <svg {...p} strokeWidth={2}><path d="M12 5v14M5 12h14" /></svg>;
   if (nama === 'riwayat') return <svg {...p}><path d="M8 6h12M8 12h12M8 18h12" /><path d="M4 6h.01M4 12h.01M4 18h.01" /></svg>;
   return <svg {...p}><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z" /><path d="M5 17a3 3 0 0 1 3-3h11" /></svg>;
 }
@@ -62,6 +61,8 @@ export default function SalesApp({ api, admin, onKeluar }) {
     return () => clearTimeout(t);
   }, [pesan]);
 
+  // Halaman di luar menu (Akun) nggak nandain apa-apa; Pipeline ikut Toko, Penghasilan ikut Beranda.
+  const posisi = MENU.findIndex((m) => m.id === ({ pipeline: 'toko', penghasilan: 'beranda' }[halaman] || halaman));
   const catat = (awal = {}) => setForm({ awal });
   const props = { api, admin, versi, profil, onBuka: setDipilih, onCatat: catat };
 
@@ -81,7 +82,7 @@ export default function SalesApp({ api, admin, onKeluar }) {
         </a>
       </header>
 
-      <main className="sl-isi">
+      <main className={`sl-isi ${halaman}`}>
         {halaman === 'beranda' && <Beranda {...props} />}
         {halaman === 'toko' && <Toko api={api} />}
         {halaman === 'pipeline' && <Pipeline api={api} versi={versi} onCatat={segarkan} />}
@@ -111,19 +112,19 @@ export default function SalesApp({ api, admin, onKeluar }) {
       )}
 
       <nav className="sl-menu" aria-label="Menu sales">
-        {MENU.map((m) =>
-          m.id === 'catat' ? (
-            <button key={m.id} className="sl-menu-catat" onClick={() => catat()} aria-label="Catat kunjungan">
-              <Ikon nama="catat" />
-              <span>Catat</span>
-            </button>
-          ) : (
-            <a key={m.id} href={`#/${m.id}`} className={halaman === m.id || (m.id === 'toko' && halaman === 'pipeline') ? 'on' : ''} aria-current={halaman === m.id ? 'page' : undefined}>
+        <div className="sl-menu-isi" style={{ '--ke': Math.max(0, posisi) }}>
+          <i className={'sl-menu-tanda' + (posisi < 0 ? ' hilang' : '')} aria-hidden="true" />
+          {MENU.map((m, n) => (
+            <a key={m.id} href={`#/${m.id}`} className={n === posisi ? 'on' : ''} aria-current={halaman === m.id ? 'page' : undefined}>
               <Ikon nama={m.id} />
               <span>{m.nama}</span>
             </a>
-          )
-        )}
+          ))}
+        </div>
+        <button className="sl-menu-catat" onClick={() => catat()} aria-label="Catat kunjungan">
+          <Ikon nama="catat" />
+          <span>Catat</span>
+        </button>
       </nav>
 
       {form && (
@@ -155,7 +156,7 @@ export default function SalesApp({ api, admin, onKeluar }) {
 }
 
 // ---------------- Beranda ----------------
-function Beranda({ api, admin, versi, profil, onBuka, onCatat }) {
+function Beranda({ api, admin, versi, profil, onBuka }) {
   const { data: log, error, muat } = useData(api, `/lapangan/log?v=${versi}`);
   const { data: toko } = useData(api, `/lapangan/toko?v=${versi}`);
   const hari = hariIniWib();
@@ -164,92 +165,114 @@ function Beranda({ api, admin, versi, profil, onBuka, onCatat }) {
   const salam = jam < 11 ? 'Pagi' : jam < 15 ? 'Siang' : jam < 18 ? 'Sore' : 'Malam';
   const berlangganan = toko?.terhubung ? (toko.ringkas.langganan || 0) + (toko.ringkas.permanen || 0) : null;
 
+  const mauHabis = toko?.terhubung ? tokoMauHabis(toko.toko) : [];
+
   return (
     <>
       <section className="sl-sapa">
-        <p>
-          {salam}, <b>{admin.nama?.split(' ')[0]}</b>
-        </p>
+        <h1>
+          {salam}, {admin.nama?.split(' ')[0]}
+        </h1>
         <span>{new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
       </section>
 
       <PemberitahuanCair api={api} versi={versi} />
 
-      <section className="sl-angka" aria-label="Ringkasan hari ini">
-        <div>
-          <b className="p-num">{log ? hariIni.length : '…'}</b>
-          <span>kunjungan hari ini</span>
+      <div className="sl-beranda">
+        <section className="sl-kartu sl-hari" aria-label="Kunjungan hari ini">
+          <div>
+            <b className="p-num">{log ? hariIni.length : '…'}</b>
+            <span>kunjungan</span>
+            <span className="sl-redup">{log ? `hari ini, ${hariIni.filter((l) => l.hasil === 'berhasil').length} berhasil` : 'hari ini'}</span>
+          </div>
+          <TujuhHari log={log || []} hari={hari} />
+        </section>
+
+        <div className="sl-samping">
+          <section className="sl-lembar" aria-label="Ringkasan bulan ini">
+            <KartuPenghasilan api={api} versi={versi} profil={profil} />
+            <Baris href="#/toko" judul="Toko berlangganan" nilai={berlangganan ?? '-'} />
+            {mauHabis.length > 0 && (
+              <Baris
+                href="#/toko"
+                judul="Mau habis minggu ini"
+                ket={mauHabis.slice(0, 3).map((t) => t.nama).join(', ') + (mauHabis.length > 3 ? ', …' : '')}
+                nilai={`${mauHabis.length} toko`}
+                nada="kuning"
+              />
+            )}
+          </section>
+          <LinkKartu api={api} />
         </div>
-        <div>
-          <b className="p-num">{log ? hariIni.filter((l) => l.hasil === 'berhasil').length : '…'}</b>
-          <span>berhasil hari ini</span>
-        </div>
-        <a href="#/toko">
-          <b className="p-num">{berlangganan ?? '-'}</b>
-          <span>toko berlangganan</span>
-        </a>
-      </section>
 
-      <button className="sl-cta" onClick={() => onCatat()}>
-        <span>
-          <b>Catat kunjungan</b>
-          <small>Keberatan pelanggan, jawabanmu, hasilnya, foto & lokasi</small>
-        </span>
-        <Ikon nama="catat" />
-      </button>
-
-      <KartuPenghasilan api={api} versi={versi} profil={profil} />
-
-      {toko?.terhubung && tokoMauHabis(toko.toko).length > 0 && (
-        <a href="#/toko" className="sl-kartu sl-mau-habis-ringkas">
-          <b>{tokoMauHabis(toko.toko).length} toko mau habis minggu ini</b>
-          <span>
-            {tokoMauHabis(toko.toko)
-              .slice(0, 3)
-              .map((t) => t.nama)
-              .join(', ')}
-            {tokoMauHabis(toko.toko).length > 3 ? ', …' : ''}
-          </span>
-          <span className="sl-wa">Lihat & ingatkan</span>
-        </a>
-      )}
-
-      <LinkKartu api={api} />
-
-      <div className="sl-judul">
-        <h2>Terakhir dicatat</h2>
-        {log?.length > 0 && <a href="#/riwayat">Lihat semua</a>}
+        <section className="sl-terakhir">
+          <div className="sl-judul">
+            <h2>Terakhir dicatat</h2>
+            {log?.length > 0 && <a href="#/riwayat">Lihat semua</a>}
+          </div>
+          {error ? (
+            <Gagal apa="kunjungan" pesan={error} onUlang={muat} />
+          ) : !log ? (
+            <Memuat apa="kunjungan" />
+          ) : log.length === 0 ? (
+            <div className="sl-kosong">Belum ada kunjungan. Pencet tombol + tiap selesai ngobrol sama pemilik warung.</div>
+          ) : (
+            <KartuLog daftar={log.slice(0, 4)} onBuka={onBuka} />
+          )}
+        </section>
       </div>
-      {error ? (
-        <Gagal apa="kunjungan" pesan={error} onUlang={muat} />
-      ) : !log ? (
-        <Memuat apa="kunjungan" />
-      ) : log.length === 0 ? (
-        <div className="sl-kosong">Belum ada kunjungan. Pencet tombol Catat di bawah tiap selesai ngobrol sama pemilik warung.</div>
-      ) : (
-        <KartuLog daftar={log.slice(0, 3)} onBuka={onBuka} />
-      )}
     </>
   );
 }
 
-function KartuLog({ daftar, onBuka }) {
+// Baris ringkasan di dalam lembar: judul di kiri, angka di kanan, bisa dipencet.
+function Baris({ href, judul, ket, nilai, nada }) {
   return (
-    <ul className="sl-daftar">
+    <a href={href} className={'sl-baris-tautan' + (nada ? ` ${nada}` : '')}>
+      <span>
+        <b>{judul}</b>
+        {ket && <span className="sl-redup">{ket}</span>}
+      </span>
+      <b className="p-num">{nilai}</b>
+    </a>
+  );
+}
+
+// Jumlah kunjungan 7 hari terakhir, hari ini paling kanan.
+function TujuhHari({ log, hari }) {
+  const awal = new Date(hari + 'T00:00:00Z').getTime();
+  const isi = Array.from({ length: 7 }, (_, i) => {
+    const t = new Date(awal - (6 - i) * 86400000);
+    const id = t.toISOString().slice(0, 10);
+    return { id, n: log.filter((l) => l.tanggal === id).length, nama: t.toLocaleDateString('id-ID', { weekday: 'short', timeZone: 'UTC' }) };
+  });
+  const maks = Math.max(1, ...isi.map((x) => x.n));
+  return (
+    <ol className="sl-tujuh" aria-label="Kunjungan 7 hari terakhir">
+      {isi.map((x) => (
+        <li key={x.id} className={x.id === hari ? 'kini' : ''} aria-label={`${x.nama}: ${x.n} kunjungan`}>
+          <span className="p-num">{x.n || ''}</span>
+          <i style={{ height: x.n ? 6 + (x.n / maks) * 38 : 3 }} />
+          <span>{x.nama}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function KartuLog({ daftar, onBuka, tanpaTanggal }) {
+  return (
+    <ul className="sl-lembar">
       {daftar.map((l) => (
         <li key={l.id}>
-          <button className="sl-kartu sl-log" onClick={() => onBuka(l)}>
-            <div className="sl-baris">
-              <span className="sl-tag">{l.kategori}</span>
-              <span className={`sl-hasil ${l.hasil}`}>{HASIL[l.hasil]?.pendek}</span>
-            </div>
-            <b>{l.ucapan ? `"${l.ucapan}"` : 'Langsung mau, tanpa keberatan'}</b>
-            <span className="sl-redup">
-              {tgl(l.tanggal)}
-              {l.id_kunjungan ? ` · ${l.id_kunjungan}` : ''}
-              {l.foto.length ? ` · ${l.foto.length} foto` : ''}
-              {l.lat != null ? ' · lokasi GPS' : ''}
+          <button className="sl-log" onClick={() => onBuka(l)}>
+            <span>
+              <b>{l.ucapan ? `"${l.ucapan}"` : 'Langsung mau, tanpa keberatan'}</b>
+              <span className="sl-redup">
+                {[l.id_kunjungan, l.kategori, !tanpaTanggal && tgl(l.tanggal), l.foto.length > 0 && `${l.foto.length} foto`, l.lat != null && 'lokasi GPS'].filter(Boolean).join(' · ')}
+              </span>
             </span>
+            <span className={`sl-hasil ${l.hasil}`}>{HASIL[l.hasil]?.pendek}</span>
           </button>
         </li>
       ))}
@@ -288,20 +311,20 @@ function LinkKartu({ api }) {
   return (
     <section className="sl-kartu sl-link" aria-label="Link dan kode kamu">
       <div className="sl-baris">
-        <span className="sl-label">Kode kamu</span>
+        <span>
+          <span className="sl-label">Kode kamu</span>
+          <b className="sl-kode">{data.sales.kode}</b>
+        </span>
         {!data.sales.aktif && <span className="sl-hasil ditolak">Nonaktif</span>}
       </div>
-      <b className="sl-kode adm-mono">{data.sales.kode}</b>
-      <div className="sl-salin">
-        <input value={data.link} readOnly aria-label="Link daftar kamu" onFocus={(e) => e.target.select()} />
-        <button onClick={salin}>{tersalin ? 'Tersalin' : 'Salin'}</button>
-      </div>
+      <input className="sl-tautan" value={data.link} readOnly aria-label="Link daftar kamu" onFocus={(e) => e.target.select()} />
       <div className="sl-aksi">
+        <button onClick={salin}>{tersalin ? 'Tersalin' : 'Salin link'}</button>
         <a href={`https://wa.me/?text=${encodeURIComponent(teksWa)}`} target="_blank" rel="noopener noreferrer">
           WhatsApp
         </a>
-        <button onClick={() => setBukaQr(true)} disabled={!qr}>
-          Tunjukin QR
+        <button onClick={() => setBukaQr(true)} disabled={!qr} aria-label="Tunjukin QR">
+          QR
         </button>
       </div>
       {bukaQr && qr && (
@@ -353,25 +376,13 @@ function Toko({ api }) {
     <>
       <PilihTokoPipeline aktif="toko" />
       <h1 className="sl-h1">Toko kamu</h1>
-      <section className="sl-angka" aria-label="Ringkasan toko">
-        <div>
-          <b className="p-num">{data.toko.length}</b>
-          <span>toko dipegang</span>
-        </div>
-        <div>
-          <b className="p-num">{(data.ringkas.langganan || 0) + (data.ringkas.permanen || 0)}</b>
-          <span>masih berlangganan</span>
-        </div>
-        <div>
-          <b className="p-num" style={{ fontSize: 17 }}>
-            {rupiah(data.total.bulanIni)}
-          </b>
-          <span>dibayar bulan ini</span>
-        </div>
+      <section className="sl-besar" aria-label="Ringkasan toko">
+        <span className="sl-label">Dibayar toko bulan ini</span>
+        <b className="p-num">{rupiah(data.total.bulanIni)}</b>
+        <span className="sl-redup">
+          {(data.ringkas.langganan || 0) + (data.ringkas.permanen || 0)} dari {data.toko.length} toko masih berlangganan. Ini uang yang dibayar toko, bukan komisi.
+        </span>
       </section>
-      <p className="sl-redup" style={{ margin: '0 0 12px' }}>
-        Angka pembayaran itu uang yang dibayar toko, bukan komisi.
-      </p>
       {mauHabis.length > 0 && filter === '' && (
         <section className="sl-kartu sl-mau-habis" aria-label="Toko yang mau habis">
           <div className="sl-baris">
@@ -418,22 +429,24 @@ function Toko({ api }) {
       {daftar.length === 0 ? (
         <div className="sl-kosong">{data.toko.length ? 'Nggak ada toko dengan status ini.' : 'Belum ada toko. Warung yang daftar pakai link atau kode kamu bakal muncul di sini.'}</div>
       ) : (
-        <ul className="sl-daftar">
+        <ul className="sl-lembar">
           {daftar.map((t) => (
-            <li key={t.id} className="sl-kartu sl-toko">
-              <div className="sl-baris">
-                <b>{t.nama}</b>
-                <span className={`sl-status ${t.tahap}`}>{STATUS_TOKO[t.tahap]?.nama}</span>
+            <li key={t.id} className="sl-toko">
+              <div>
+                <span className="sl-toko-nama">
+                  <b>{t.nama}</b>
+                  <span className={`sl-status ${t.tahap}`}>{STATUS_TOKO[t.tahap]?.nama}</span>
+                </span>
+                <span className={mauHabis.includes(t) ? 'sl-mendesak' : 'sl-redup'}>
+                  {t.tahap === 'permanen' ? 'Paket permanen, seumur hidup' : `Paket ${t.plan} · s/d ${tgl(t.lisensi_berlaku_sampai)} (${sisaHari(t.lisensi_berlaku_sampai)})`}
+                </span>
+                <span className="sl-redup">
+                  Dibayar {rupiah(t.total_bayar)} · pakai app {t.terakhir_aktif ? waktu(t.terakhir_aktif) : 'belum pernah'}
+                </span>
               </div>
-              <span className={mauHabis.includes(t) ? 'sl-mendesak' : 'sl-redup'}>
-                {t.tahap === 'permanen' ? 'Paket permanen, seumur hidup' : `Paket ${t.plan} · s/d ${tgl(t.lisensi_berlaku_sampai)} (${sisaHari(t.lisensi_berlaku_sampai)})`}
-              </span>
-              <span className="sl-redup">
-                Dibayar {rupiah(t.total_bayar)} · pakai app {t.terakhir_aktif ? waktu(t.terakhir_aktif) : 'belum pernah'}
-              </span>
               {t.no_hp && (
-                <a className="sl-wa" href={waPemilik(t, mauHabis.includes(t) ? teksIngatkan(t) : '')} target="_blank" rel="noopener noreferrer">
-                  Chat pemilik di WhatsApp
+                <a className="sl-wa-kecil" href={waPemilik(t, mauHabis.includes(t) ? teksIngatkan(t) : '')} target="_blank" rel="noopener noreferrer" aria-label={`Chat pemilik ${t.nama} di WhatsApp`}>
+                  Chat
                 </a>
               )}
             </li>
@@ -445,9 +458,9 @@ function Toko({ api }) {
           <div className="sl-judul">
             <h2>Pembayaran masuk</h2>
           </div>
-          <ul className="sl-daftar">
+          <ul className="sl-lembar">
             {data.pembayaran.slice(0, 20).map((p) => (
-              <li key={p.order_id} className="sl-kartu sl-bayar">
+              <li key={p.order_id} className="sl-bayar">
                 <div>
                   <b>{p.warung_nama}</b>
                   <span className="sl-redup">
@@ -465,6 +478,11 @@ function Toko({ api }) {
 }
 
 // ---------------- Riwayat ----------------
+const perTanggal = (log) => [...log.reduce((m, l) => m.set(l.tanggal, [...(m.get(l.tanggal) || []), l]), new Map())];
+function namaHari(t) {
+  const beda = Math.round((new Date(hariIniWib()) - new Date(t)) / 86400000);
+  return beda === 0 ? 'Hari ini' : beda === 1 ? 'Kemarin' : tgl(t);
+}
 function Riwayat({ api, versi, onBuka }) {
   const [hasil, setHasil] = useState('');
   const { data, error, muat } = useData(api, `/lapangan/log?v=${versi}${hasil ? `&hasil=${hasil}` : ''}`);
@@ -488,7 +506,14 @@ function Riwayat({ api, versi, onBuka }) {
       ) : data.length === 0 ? (
         <div className="sl-kosong">{hasil ? 'Belum ada kunjungan dengan hasil ini.' : 'Belum ada kunjungan yang dicatat.'}</div>
       ) : (
-        <KartuLog daftar={data} onBuka={onBuka} />
+        perTanggal(data).map(([t, isi]) => (
+          <section key={t} className="sl-grup">
+            <h2>
+              {namaHari(t)} <span className="p-num">{isi.length}</span>
+            </h2>
+            <KartuLog daftar={isi} onBuka={onBuka} tanpaTanggal />
+          </section>
+        ))
       )}
     </>
   );
@@ -531,15 +556,15 @@ function Contekan({ api, onCatat }) {
       ) : tampil.length === 0 ? (
         <div className="sl-kosong">Nggak ketemu. Coba kata lain, atau catat sebagai "Lainnya" biar admin nambahin.</div>
       ) : (
-        <ul className="sl-daftar">
+        <ul className="sl-lembar">
           {tampil.map((k) => (
-            <li key={k.id} className="sl-kartu sl-contekan">
+            <li key={k.id} className={'sl-contekan' + (buka === k.id ? ' buka' : '')}>
               <button className="sl-contekan-buka" onClick={() => setBuka(buka === k.id ? null : k.id)} aria-expanded={buka === k.id}>
-                <span className="sl-baris">
-                  <span className="sl-tag">{k.kategori}</span>
-                  {k.kelompok && k.kelompok !== k.kategori && <span className="sl-redup">{k.kelompok}</span>}
+                <span>
+                  <b>"{k.ucapan}"</b>
+                  <span className="sl-redup">{k.kelompok && k.kelompok !== k.kategori ? `${k.kategori} · ${k.kelompok}` : k.kategori}</span>
                 </span>
-                <b>"{k.ucapan}"</b>
+                <span className="sl-lipat-panah" aria-hidden="true" />
               </button>
               {buka === k.id && (
                 <div className="sl-fakta">
@@ -584,20 +609,13 @@ function KartuPenghasilan({ api, versi, profil }) {
   const rek = statusRekening(profil);
   return (
     <>
-      <a href="#/penghasilan" className="sl-kartu sl-penghasilan-ringkas">
-        <span className="sl-label">Bagi hasil {bulanLabel(data.bulanIni.periode, true)} (estimasi)</span>
-        <b className="p-num">{rupiah(data.bulanIni.neto)}</b>
-        <span className="sl-redup">
-          {data.bulanIni.baris.length} pembayaran · dicairkan {tgl(data.bulanIni.jadwalCair)}
-        </span>
-        <span className="sl-wa">Lihat rincian</span>
-      </a>
-      {profil && rek.id === 'kosong' && (
-        <a href="#/akun" className="sl-kartu sl-peringatan sl-rek-ingat">
-          <b>Rekening pencairan belum diisi</b>
-          <span className="sl-redup">Isi dulu di Akun biar bagi hasilmu bisa ditransfer tanggal 5.</span>
-        </a>
-      )}
+      <Baris
+        href="#/penghasilan"
+        judul={`Bagi hasil ${bulanLabel(data.bulanIni.periode, true)}`}
+        ket={`Estimasi · ${data.bulanIni.baris.length} pembayaran · dicairkan ${tgl(data.bulanIni.jadwalCair)}`}
+        nilai={rupiah(data.bulanIni.neto)}
+      />
+      {profil && rek.id === 'kosong' && <Baris href="#/akun" judul="Rekening pencairan" ket="Isi dulu biar bagi hasilmu bisa ditransfer tanggal 5." nilai="Belum diisi" nada="kuning" />}
     </>
   );
 }
@@ -708,6 +726,7 @@ function Pipeline({ api, versi }) {
   const { data, error, muat } = useData(api, `/lapangan/crm?v=${versi}-${v}`);
   const [cari, setCari] = useState('');
   const [dibuka, setDibuka] = useState(null);
+  const [tahap, setTahap] = useState('');
   if (error) return <Gagal apa="pipeline" pesan={error} onUlang={muat} />;
   if (!data) return <Memuat apa="pipeline" />;
   const q = cari.trim().toLowerCase();
@@ -718,21 +737,12 @@ function Pipeline({ api, versi }) {
     <>
       <PilihTokoPipeline aktif="pipeline" />
       <h1 className="sl-h1">Pipeline kamu</h1>
-      <section className="sl-angka" aria-label="Ringkasan pipeline">
-        <div>
-          <b className="p-num">{data.length}</b>
-          <span>kartu jalan</span>
-        </div>
-        <div>
-          <b className="p-num" style={{ fontSize: 17 }}>
-            {rupiah(total)}
-          </b>
-          <span>total potensial</span>
-        </div>
-        <div>
-          <b className="p-num">{data.filter((l) => l.tahap === 'stuck').length}</b>
-          <span>macet</span>
-        </div>
+      <section className="sl-besar" aria-label="Ringkasan pipeline">
+        <span className="sl-label">Total potensial</span>
+        <b className="p-num">{rupiah(total)}</b>
+        <span className="sl-redup">
+          {data.length} kartu jalan, {data.filter((l) => l.tahap === 'stuck').length} macet
+        </span>
       </section>
       <div className="sl-cari">
         <input type="search" value={cari} onChange={(e) => setCari(e.target.value)} placeholder="Cari toko, PIC, atau nomor" aria-label="Cari kartu" />
@@ -741,45 +751,48 @@ function Pipeline({ api, versi }) {
         <div className="sl-kosong">Belum ada kartu. Kartu muncul otomatis waktu kamu nyatet kunjungan, atau waktu toko daftar pakai link/kode kamu.</div>
       ) : (
         <>
-          <p className="sl-redup" style={{ margin: '0 0 8px' }}>
-            Geser ke samping buat lihat tahap lain. Ketuk kartu buat buka detail &amp; pindah tahap.
-          </p>
-          <div className="sl-kanban">
-            {TAHAP_CRM.map((t) => {
-              const isi = leads.filter((l) => l.tahap === t.id);
-              return (
-                <section key={t.id} className="sl-kanban-kolom" aria-label={`Tahap ${t.nama}`}>
-                  <header className={`sl-kanban-kepala tahap-${t.id}`}>
-                    <span>
-                      <b>{t.nama}</b>
-                      <span className="p-num">{rupiah(isi.reduce((a, l) => a + (Number(l.nilai) || 0), 0))}</span>
-                    </span>
-                    <span className="sl-kanban-jumlah">{isi.length}</span>
-                  </header>
-                  {isi.length === 0 ? (
-                    <p className="sl-redup" style={{ textAlign: 'center', margin: '12px 0' }}>
-                      Kosong
-                    </p>
-                  ) : (
-                    isi.map((l) => (
-                      <button key={l.id} className="sl-kartu sl-kanban-kartu" onClick={() => setDibuka(l.id)}>
-                        <span className="sl-baris">
-                          <b>{l.perusahaan}</b>
-                          <span className="sl-redup">{hariDiTahap(l.tahap_sejak)} hari</span>
-                        </span>
-                        <span className="sl-redup">{l.pic_nama || 'PIC belum diisi'}</span>
-                        <span className="sl-baris" style={{ marginTop: 6 }}>
-                          <b className="p-num">{rupiah(l.nilai)}</b>
-                          <span className="sl-redup">{l.jumlah_kunjungan ? `${l.jumlah_kunjungan} kunjungan` : 'belum dikunjungi'}</span>
-                        </span>
-                        {l.prioritas === 'tinggi' && <span className="sl-hasil ditolak" style={{ alignSelf: 'flex-start' }}>Prioritas tinggi</span>}
-                      </button>
-                    ))
-                  )}
-                </section>
-              );
-            })}
+          <div className="sl-chip-gulir">
+            <button className={tahap === '' ? 'on' : ''} onClick={() => setTahap('')} aria-pressed={tahap === ''}>
+              Semua {leads.length}
+            </button>
+            {TAHAP_CRM.map((t) => (
+              <button key={t.id} className={tahap === t.id ? 'on' : ''} onClick={() => setTahap(t.id)} aria-pressed={tahap === t.id}>
+                {t.nama} {leads.filter((l) => l.tahap === t.id).length}
+              </button>
+            ))}
           </div>
+          {!leads.some((l) => !tahap || l.tahap === tahap) && <div className="sl-kosong">{q ? 'Nggak ketemu. Coba nama atau nomor lain.' : 'Belum ada kartu di tahap ini.'}</div>}
+          {TAHAP_CRM.filter((t) => !tahap || t.id === tahap).map((t) => {
+            const isi = leads.filter((l) => l.tahap === t.id);
+            if (!isi.length) return null;
+            return (
+              <section key={t.id} className={`sl-grup tahap-${t.id}`} aria-label={`Tahap ${t.nama}`}>
+                <h2>
+                  <i aria-hidden="true" />
+                  {t.nama} <span className="p-num">{rupiah(isi.reduce((a, l) => a + (Number(l.nilai) || 0), 0))}</span>
+                </h2>
+                <ul className="sl-lembar">
+                  {isi.map((l) => (
+                    <li key={l.id}>
+                      <button className="sl-log" onClick={() => setDibuka(l.id)}>
+                        <span>
+                          <b>{l.perusahaan}</b>
+                          <span className="sl-redup">
+                            {l.pic_nama || 'PIC belum diisi'} · {hariDiTahap(l.tahap_sejak)} hari di tahap ini
+                          </span>
+                          <span className="sl-redup">{l.jumlah_kunjungan ? `${l.jumlah_kunjungan} kunjungan` : 'Belum dikunjungi'}</span>
+                        </span>
+                        <span className="sl-toko-kanan">
+                          <b className="p-num">{rupiah(l.nilai)}</b>
+                          {l.prioritas === 'tinggi' && <span className="sl-hasil ditolak">Prioritas tinggi</span>}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </>
       )}
       {lead && (
@@ -828,13 +841,25 @@ function Penghasilan({ api, profil }) {
     <>
       <h1 className="sl-h1">Penghasilan</h1>
       <PemberitahuanCair api={api} versi={0} onBerubah={muat} />
-      <section className="sl-kartu sl-penghasilan">
-        <span className="sl-label">Bulan ini, {bulanLabel(b.periode, true)}</span>
-        <b className="p-num sl-penghasilan-angka">{rupiah(b.neto)}</b>
-        <span className="sl-redup">
-          Komisi {rupiah(b.bruto)} dikurangi pajak {persen(data.rate.pajak)} ({rupiah(b.pajak)}). Masih estimasi, dikunci admin awal bulan depan, dicairkan {tgl(b.jadwalCair)}.
-        </span>
+      <section className="sl-besar">
+        <span className="sl-label">Bagi hasil {bulanLabel(b.periode, true)}</span>
+        <b className="p-num">{rupiah(b.neto)}</b>
+        <span className="sl-redup">Masih estimasi, dikunci admin awal bulan depan.</span>
       </section>
+      <dl className="sl-lembar sl-hitung">
+        <div>
+          <dt>Komisi</dt>
+          <dd className="p-num">{rupiah(b.bruto)}</dd>
+        </div>
+        <div>
+          <dt>Pajak {persen(data.rate.pajak)}</dt>
+          <dd className="p-num">{rupiah(-b.pajak)}</dd>
+        </div>
+        <div>
+          <dt>Dicairkan</dt>
+          <dd>{tgl(b.jadwalCair)}</dd>
+        </div>
+      </dl>
       <div style={{ marginTop: 12 }}>
         <KartuRekening profil={profil} />
       </div>
@@ -862,9 +887,9 @@ function Penghasilan({ api, profil }) {
       {b.baris.length === 0 ? (
         <div className="sl-kosong">Belum ada pembayaran dari toko kamu bulan ini.</div>
       ) : (
-        <ul className="sl-daftar">
+        <ul className="sl-lembar">
           {b.baris.map((x) => (
-            <li key={x.order_id} className="sl-kartu sl-bayar">
+            <li key={x.order_id} className="sl-bayar">
               <div>
                 <b>{x.warung_nama}</b>
                 <span className="sl-redup">
@@ -893,9 +918,9 @@ function Penghasilan({ api, profil }) {
       {data.riwayat.length === 0 ? (
         <div className="sl-kosong">Belum ada bulan yang dikunci.</div>
       ) : (
-        <ul className="sl-daftar">
+        <ul className="sl-lembar">
           {data.riwayat.map((r) => (
-            <li key={r.periode} className="sl-kartu sl-bayar">
+            <li key={r.periode} className="sl-bayar">
               <div>
                 <b>{bulanLabel(r.periode, true)}</b>
                 <span className="sl-redup">
@@ -919,7 +944,7 @@ function Penghasilan({ api, profil }) {
       )}
 
       <details className="sl-kartu" style={{ marginTop: 16 }}>
-        <summary style={{ fontWeight: 700, cursor: 'pointer' }}>Cara ngitung bagi hasil</summary>
+        <summary style={{ fontWeight: 500, cursor: 'pointer' }}>Cara ngitung bagi hasil</summary>
         <ul style={{ margin: '10px 0 0', paddingLeft: 20, lineHeight: 1.7 }}>
           <li>Toko bayar pertama kali: {persen(data.rate.pertama)}</li>
           <li>
@@ -952,7 +977,7 @@ function Akun({ api, admin, onKeluar, profil, versiFoto, setPesan, onBerubah }) 
   }
   return (
     <>
-      <section className="sl-kartu sl-profil">
+      <section className="sl-profil">
         <label className="sl-foto-ganti" aria-label="Ganti foto profil">
           <FotoProfil src="/api/saya/foto" ada={profil?.ada_foto} nama={admin.nama} ukuran={72} versi={versiFoto} />
           <span>{sibukFoto ? '…' : 'Ganti'}</span>
@@ -992,6 +1017,7 @@ function Akun({ api, admin, onKeluar, profil, versiFoto, setPesan, onBerubah }) 
             : 'Rekening barumu lagi dicek admin. Sampai dicek, transfer bagi hasil ditahan dulu.'}
         </div>
       )}
+      <div className="sl-lembar">
       {profil && (
         <Lipat
           judul="Rekening pencairan"
@@ -1044,6 +1070,7 @@ function Akun({ api, admin, onKeluar, profil, versiFoto, setPesan, onBerubah }) 
         </button>
       </form>
       </Lipat>
+      </div>
       <button className="sl-tombol keluar" onClick={() => onKeluar()}>
         Keluar
       </button>
@@ -1056,7 +1083,7 @@ function Akun({ api, admin, onKeluar, profil, versiFoto, setPesan, onBerubah }) 
 function Lipat({ judul, ringkas, status, terbuka, onToggle, children }) {
   const id = 'lipat-' + judul.toLowerCase().replace(/\W+/g, '-');
   return (
-    <section className={'sl-kartu sl-lipat' + (terbuka ? ' buka' : '')}>
+    <section className={'sl-lipat' + (terbuka ? ' buka' : '')}>
       <button type="button" className="sl-lipat-kepala" aria-expanded={terbuka} aria-controls={id} onClick={onToggle}>
         <span className="sl-lipat-teks">
           <b>{judul}</b>

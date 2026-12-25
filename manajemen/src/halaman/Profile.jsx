@@ -57,7 +57,7 @@ export default function Profile({ api, admin, onKeluar, onProfil }) {
   const p = profil || { nama: admin.nama, username: admin.username, peran: admin.peran };
   return (
     <>
-      <h1 className="sr-only">Profile</h1>
+      <h1 className="db-judul">Profile</h1>
       {error && <p className="adm-error">{error}</p>}
 
       <section className="adm-kartu pf-hero">

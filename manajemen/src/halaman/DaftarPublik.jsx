@@ -178,7 +178,7 @@ export default function DaftarPublik() {
         {label}
       </span>
       {nilai ? (
-        <div className="adm-kartu" style={{ boxShadow: 'none', padding: 10, display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
+        <div className="adm-kartu" style={{ padding: 10, display: 'flex', justifyContent: 'space-between', gap: 10, alignItems: 'center' }}>
           <span style={{ overflowWrap: 'anywhere' }}>
             {nilai.nama} <span className="adm-redup">({nilai.ukuran < 1024 ? `${nilai.ukuran} B` : `${Math.round(nilai.ukuran / 1024)} KB`})</span>
           </span>
@@ -198,7 +198,7 @@ export default function DaftarPublik() {
 
   return (
     <div className="adm-tengah" style={{ alignItems: 'flex-start', padding: '32px 16px' }}>
-      <div className="adm-kartu" style={{ boxShadow: '8px 8px 0 #000', width: '100%', maxWidth: 620 }} ref={atasRef}>
+      <div className="adm-kartu" style={{ boxShadow: 'none', width: '100%', maxWidth: 620 }} ref={atasRef}>
         <div className="adm-kartu-kepala hitam">
           <h1 style={{ fontSize: 18, margin: 0 }}>Lamaran Sales Partner Konsulin</h1>
         </div>

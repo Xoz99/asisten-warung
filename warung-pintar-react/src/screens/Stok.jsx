@@ -152,43 +152,31 @@ export default function Stok() {
         </button>
       )}
 
-      <div className="scan katalog" onClick={() => setKatalogBuka(true)} role="button" tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setKatalogBuka(true)}>
-        <div className="kotak">
+      <div className="aksi-utama">
+        <button type="button" onClick={() => setKatalogBuka(true)}>
           <svg viewBox="0 0 24 24">
             <path d="M4 5h16M4 12h16M4 19h10M18 17l2 2 3-4" />
           </svg>
-        </div>
-        <div>
-          <b>Ambil dari katalog</b>
-          <span>{S.produk.length ? 'Centang barang lain yang kamu jual' : 'Nggak perlu ngetik - centang aja barang yang kamu jual'}</span>
-        </div>
+          Dari katalog
+        </button>
+        <button type="button" onClick={() => setBarcodeMode('barcode')}>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 6.5v11M7.3 6.5v11M10.6 6.5v8M13.9 6.5v11M17.2 6.5v8M20 6.5v11" />
+          </svg>
+          Scan barcode
+        </button>
+        <button type="button" onClick={() => setBarcodeMode('foto')}>
+          <svg viewBox="0 0 24 24">
+            <path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M4 12h16" />
+          </svg>
+          Foto bungkus
+        </button>
       </div>
+      <p className="aksi-bantu">
+        {S.produk.length ? 'Tambah atau kelola barang. Nggak ada barcode? Foto saja bungkusnya.' : 'Nggak perlu ngetik, ambil dari katalog lalu centang barang yang kamu jual.'}
+      </p>
 
-      <div className="scan-grid">
-        <div className="scan" onClick={() => setBarcodeMode('barcode')}>
-          <div className="kotak aksen">
-            <svg viewBox="0 0 24 24">
-              <path d="M4 6.5v11M7.3 6.5v11M10.6 6.5v8M13.9 6.5v11M17.2 6.5v8M20 6.5v11" />
-            </svg>
-          </div>
-          <div>
-            <b>Tambah/kelola barang</b>
-            <span>Arahkan kamera ke barcode</span>
-          </div>
-        </div>
-        <div className="scan alt" onClick={() => setBarcodeMode('foto')}>
-          <div className="kotak">
-            <svg viewBox="0 0 24 24">
-              <path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5M4 12h16" />
-            </svg>
-          </div>
-          <div>
-            <b>Tambah/kelola barang</b>
-            <span>Tidak ada barcode? foto saja bungkusnya</span>
-          </div>
-        </div>
-      </div>
-
+      <div className="stok-saring">
       <div className="cari">
         <svg viewBox="0 0 24 24">
           <circle cx="11" cy="11" r="6.2" />
@@ -221,6 +209,7 @@ export default function Stok() {
             {label}
           </button>
         ))}
+      </div>
       </div>
 
       <div>
@@ -259,11 +248,15 @@ export default function Stok() {
             ))}
           </div>
         ))}
-        {kelompokkan(list).tunggal.map((p) => (
-          <div key={p.id} className="card tapx" onClick={() => (bisaDijual(p) ? mintaPin(() => setOpnameProduk(p)) : bukaAtur())}>
-            <BarisProduk p={p} />
+        {kelompokkan(list).tunggal.length > 0 && (
+          <div className="card daftar-stok">
+            {kelompokkan(list).tunggal.map((p) => (
+              <div key={p.id} className="stok-baris" onClick={() => (bisaDijual(p) ? mintaPin(() => setOpnameProduk(p)) : bukaAtur())}>
+                <BarisProduk p={p} />
+              </div>
+            ))}
           </div>
-        ))}
+        )}
       </div>
 
       {katalogBuka && (
@@ -1708,8 +1701,6 @@ function SheetOpname({ produk, onClose }) {
     r.readAsDataURL(f);
   };
 
-  const margin = produk.harga - produk.modal;
-  const pct = produk.harga ? Math.round((margin / produk.harga) * 100) : 0;
   const habis = produk.laku ? Math.max(0, Math.round(produk.stok / produk.laku)) : null;
   const terjual = S.terjual[produk.id] || 0;
 
@@ -1773,14 +1764,14 @@ function SheetOpname({ produk, onClose }) {
     onClose();
   };
 
+  // Untung per buah nggak ikut di sini: udah tampil di bawah harga jual & langsung berubah pas harganya diketik.
   // Angka-angka ringkasan dijadiin DAFTAR (label kiri, angka kanan) di satu kartu - dulu 7 kotak terpisah
   // (termasuk harga jual & stok yang juga muncul lagi di kolom isian di bawahnya), jadi layarnya penuh kotak.
   const ringkasan = [
     ['Modal (HPP)', rupiah(produk.modal)],
-    ['Untung per buah', `${rupiah(margin)} · ${pct}%`],
-    ['Nilai stok (modal)', rupiah(produk.stok * produk.modal)],
+    ['Nilai stok', rupiah(produk.stok * produk.modal)],
     ['Potensi omzet', rupiah(produk.stok * produk.harga)],
-    ['Perkiraan habis', habis === null ? 'belum ada data laku' : `± ${habis} hari`],
+    ['Perkiraan habis', habis === null ? 'belum ada data' : habis === 0 ? 'kurang dari sehari' : `± ${habis} hari`],
   ];
   const ringkasDetail = [
     kategori.trim() || 'sembako',
@@ -1812,41 +1803,57 @@ function SheetOpname({ produk, onClose }) {
           </div>
         </div>
 
-        <div className="ed-kartu">
-          {ringkasan.map(([k, v]) => (
-            <div className="ed-baris" key={k}>
-              <span>{k}</span>
-              <b>{v}</b>
-            </div>
-          ))}
-        </div>
-
-        <div className="ed-kartu">
-          <div className="field">
-            <label>
-              Stok di rak (opname) · tercatat {produk.stok} {produk.satuan}
+        <div className="ed-isi">
+          <div className="ed-ubah">
+            <label htmlFor="ed-stok">
+              <b>Stok di rak</b>
+              <small>
+                tercatat {produk.stok} {produk.satuan}
+              </small>
             </label>
-            <input type="number" inputMode="numeric" value={fisik} onChange={(e) => setFisik(e.target.value)} placeholder="jumlah nyata di rak" />
+            <div className="ed-step">
+              <button type="button" aria-label="Kurangi stok" disabled={!(fisikNum > 0)} onClick={() => setFisik(String(fisikNum - 1))}>
+                −
+              </button>
+              <input id="ed-stok" type="number" inputMode="numeric" value={fisik} onChange={(e) => setFisik(e.target.value)} placeholder="0" />
+              <button type="button" aria-label="Tambah stok" onClick={() => setFisik(String((fisikNum || 0) + 1))}>
+                +
+              </button>
+            </div>
           </div>
-          <div className="ed-hint" dangerouslySetInnerHTML={{ __html: selisihHtml }} />
+          {selisih !== 0 && <div className="ed-hint" dangerouslySetInnerHTML={{ __html: selisihHtml }} />}
         </div>
 
-        <div className="ed-kartu">
-          <div className="field">
-            <label>Harga jual</label>
-            <input type="number" inputMode="numeric" value={harga} onChange={(e) => setHarga(e.target.value)} />
+        <div className="ed-isi">
+          <div className="ed-ubah">
+            <label htmlFor="ed-harga">
+              <b>Harga jual</b>
+              <small>per {produk.satuan}</small>
+            </label>
+            <div className="ed-rp">
+              <span>Rp</span>
+              <input id="ed-harga" type="number" inputMode="numeric" value={harga} onChange={(e) => setHarga(e.target.value)} />
+            </div>
           </div>
           <div className="ed-hint" dangerouslySetInnerHTML={{ __html: margeHtml }} />
-          <div className="ed-label">Rekomendasi harga sehat</div>
-          <div className="reko">
+          <div className="ed-reko" role="group" aria-label="Rekomendasi harga sehat">
             {reko.map((r) => (
-              <button key={r.m} type="button" className={hargaNum === r.h ? 'pas' : ''} onClick={() => setHarga(String(r.h))}>
-                <div className="pct">Margin {r.m}%</div>
-                <div className="hrg">{rupiah(r.h)}</div>
+              <button key={r.m} type="button" className={hargaNum === r.h ? 'pas' : ''} aria-pressed={hargaNum === r.h} onClick={() => setHarga(String(r.h))}>
+                <small>Margin {r.m}%</small>
+                {rupiah(r.h)}
               </button>
             ))}
           </div>
         </div>
+
+        <dl className="ed-angka">
+          {ringkasan.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+        </dl>
 
         <button type="button" className={'ed-lipat' + (bukaDetail ? ' buka' : '')} onClick={() => setBukaDetail((b) => !b)}>
           <span>

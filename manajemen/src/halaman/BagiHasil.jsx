@@ -25,7 +25,7 @@ export default function BagiHasil({ api }) {
 
   return (
     <>
-      <section className="adm-kartu" style={{ marginBottom: 14, display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' }}>
+      <section className="adm-alat">
         <div className="field" style={{ margin: 0 }}>
           <label htmlFor="bh-periode">Bulan</label>
           <input id="bh-periode" type="month" value={p} max={data.sekarang} onChange={(e) => e.target.value && setPeriode(e.target.value)} />
@@ -49,6 +49,27 @@ export default function BagiHasil({ api }) {
         )}
       </section>
 
+      {pesan && (
+        <p className={pesan.startsWith('Gagal') ? 'adm-error' : 'adm-ok'} role="status">
+          {pesan}
+        </p>
+      )}
+
+      <div className="adm-lajur">
+        <div className="adm-kartu adm-angka-item">
+          <span className="adm-label">Komisi kotor</span>
+          <b className="p-num">{rupiah(data.total.bruto)}</b>
+        </div>
+        <div className="adm-kartu adm-angka-item">
+          <span className="adm-label">Pajak {persen(data.rate.pajak)}</span>
+          <b className="p-num">{rupiah(data.total.pajak)}</b>
+        </div>
+        <div className="adm-kartu adm-angka-item">
+          <span className="adm-label">Dibayar ke sales</span>
+          <b className="p-num">{rupiah(data.total.neto)}</b>
+        </div>
+      </div>
+
       <details className="adm-kartu" style={{ marginBottom: 14 }}>
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Aturan bagi hasil</summary>
         <ul style={{ margin: '10px 0 0', paddingLeft: 20, lineHeight: 1.7 }}>
@@ -65,27 +86,6 @@ export default function BagiHasil({ api }) {
           Belum dihitung: aturan pindah pemilik (sales keluar), potongan chargeback, bonus rekrutmen. Waktu lunas masih dari catatan webhook, belum dicek ke laporan Midtrans (NV-03).
         </p>
       </details>
-
-      {pesan && (
-        <p className={pesan.startsWith('Gagal') ? 'adm-error' : 'adm-ok'} role="status">
-          {pesan}
-        </p>
-      )}
-
-      <div className="adm-angka" style={{ gridTemplateColumns: 'repeat(3, minmax(0, 1fr))' }}>
-        <div className="adm-kartu adm-angka-item">
-          <span className="adm-label">Komisi kotor</span>
-          <b className="p-num">{rupiah(data.total.bruto)}</b>
-        </div>
-        <div className="adm-kartu adm-angka-item">
-          <span className="adm-label">Pajak {persen(data.rate.pajak)}</span>
-          <b className="p-num">{rupiah(data.total.pajak)}</b>
-        </div>
-        <div className="adm-kartu adm-angka-item">
-          <span className="adm-label">Dibayar ke sales</span>
-          <b className="p-num">{rupiah(data.total.neto)}</b>
-        </div>
-      </div>
 
       {data.sales.length === 0 ? (
         <Kosong judul={`Belum ada bagi hasil ${bulanLabel(p, true)}`}>Komisi muncul begitu ada pembayaran lunas dari toko yang dipegang sales.</Kosong>

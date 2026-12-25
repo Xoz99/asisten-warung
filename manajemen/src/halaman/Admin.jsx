@@ -163,12 +163,7 @@ export default function Admin({ api, admin }) {
 
   return (
     <>
-      <header className="adm-kepala">
-        <div>
-          <h2 className="adm-judul-tab">Pengguna &amp; tim</h2>
-          <p className="adm-sub">Tiap orang punya akun sendiri, jadi ketauan siapa ngapain. Ganti password kamu sendiri di Profile.</p>
-        </div>
-      </header>
+      <p className="adm-sub adm-pengantar">Tiap orang punya akun sendiri, jadi ketauan siapa ngapain. Ganti password kamu sendiri di Profile.</p>
       {error && <p className="adm-error">{error}</p>}
       {pesan && <p className="adm-ok">{pesan}</p>}
 
@@ -289,13 +284,14 @@ function Aktivitas({ api, versi }) {
 }
 
 function BarisAdmin({ a, diriSendiri, onAktif, onReset, onPeran, onJabatan, wpSales, onHubung }) {
+  const [atur, setAtur] = useState(false);
   const [reset, setReset] = useState(false);
   const [pw, setPw] = useState('');
   return (
     <li style={{ flexDirection: 'column', alignItems: 'stretch' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div>
-          <b style={a.aktif ? undefined : { color: 'var(--abu)' }}>{a.nama}</b> <span className="adm-redup">@{a.username}</span>
+          <b style={a.aktif ? undefined : { color: 'var(--redup)' }}>{a.nama}</b> <span className="adm-redup">@{a.username}</span>
           <span className={`adm-chip ${a.peran === 'sales' ? 'kuning' : ''}`} style={{ marginLeft: 6 }}>
             {a.jabatan || (a.peran === 'sales' ? 'Sales' : 'Admin')}
           </span>
@@ -304,7 +300,12 @@ function BarisAdmin({ a, diriSendiri, onAktif, onReset, onPeran, onJabatan, wpSa
             {a.aktif ? 'Aktif' : 'Nonaktif'} · terakhir masuk {waktu(a.terakhir_masuk)}
           </div>
         </div>
-        <div className="adm-tombol" style={{ marginTop: 0 }}>
+        <button className="btn kecil" onClick={() => (setAtur((v) => !v), setReset(false))} aria-expanded={atur} aria-label={`Atur akun ${a.nama}`}>
+          {atur ? 'Tutup' : 'Atur'}
+        </button>
+      </div>
+      {atur && (
+        <div className="adm-tombol">
           <button
             className="btn kecil"
             onClick={() => {
@@ -328,7 +329,7 @@ function BarisAdmin({ a, diriSendiri, onAktif, onReset, onPeran, onJabatan, wpSa
             </>
           )}
         </div>
-      </div>
+      )}
       {a.peran === 'sales' && (
         <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
           <label className="adm-redup" htmlFor={`wp-${a.id}`}>

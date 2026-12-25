@@ -4,7 +4,7 @@ export function dataAwal() {
   return {
     tema: 't-mono',
     warna: '#ffc001',
-    font: 'Inter',
+    font: 'Poppins',
     ukuran: 'sedang',
     akun: { login: 'budi@warung.id', tipe: 'email', password: '123456' },
     pin: '1234',
@@ -77,8 +77,8 @@ export const WARNA = [
 ];
 
 export const FONTS = [
-  { f: "'Inter'", n: 'Inter', d: 'Modern, standar iOS' },
   { f: "'Poppins'", n: 'Poppins', d: 'Bulat & ramah' },
+  { f: "'Inter'", n: 'Inter', d: 'Modern, standar iOS' },
   { f: "'Plus Jakarta Sans'", n: 'Plus Jakarta Sans', d: 'Rapi untuk angka' },
   { f: "'Nunito'", n: 'Nunito', d: 'Lembut, mudah dibaca' },
   { f: "'Bricolage Grotesque'", n: 'Bricolage Grotesque', d: 'Tegas & berkarakter' },

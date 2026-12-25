@@ -193,7 +193,7 @@ export default function App() {
       <div className="adm-utama">
         <header className="adm-topbar">
           <button className="adm-menu-tombol" onClick={() => setLaciBuka(true)} aria-label="Buka menu" aria-expanded={lacibuka}>
-            MENU
+            Menu
           </button>
           <div className="adm-crumb">
             Makalin Ops / <b>{NAMA_HALAMAN[halaman]}</b>
@@ -229,7 +229,7 @@ export default function App() {
   );
 }
 
-// Ikon menu samping (garis tebal, ujung kotak - senada sama gaya panel). Wajib ada biar sidebar bisa dilipat jadi
+// Ikon menu samping (garis tipis, ujung membulat). Wajib ada biar sidebar bisa dilipat jadi
 // baris ikon aja.
 const IKON_NAV = {
   dashboard: <><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" /></>,
@@ -350,17 +350,17 @@ function Samping({ halaman, admin, foto, notifBaru, buka }) {
   );
 }
 
-// Layar masuk (admin & sales). Gaya lembut: panel biru + kolom membulat - beda dari panel admin yang kotak-kotak.
+// Layar masuk (admin & sales).
 // Nggak ada "daftar" / login Google: akun dibikin admin, dan reset password juga lewat admin.
-// Bar status HP (jam, baterai) ikut biru di layar masuk biar panel birunya nyambung sampai atas. Safari iOS ngambil
+// Bar status HP (jam, baterai) ikut warna latar biar nyambung sampai atas. Safari iOS ngambil
 // warnanya dari latar halaman, browser lain dari meta theme-color - dua-duanya diset, lalu dibalikin pas keluar layar ini.
 function useWarnaBarStatus(warna) {
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]');
     const lama = { meta: meta?.getAttribute('content'), html: document.documentElement.style.background, body: document.body.style.background };
     meta?.setAttribute('content', warna);
-    // Atas biru (bar status & tarikan ke atas), bawah putih (tarikan ke bawah di bawah lembar form).
-    document.documentElement.style.background = `linear-gradient(${warna} 50%, #FFFFFF 50%)`;
+    // Atas ikut latar (bar status & tarikan ke atas), bawah ikut lembar form (tarikan ke bawah).
+    document.documentElement.style.background = `linear-gradient(${warna} 50%, var(--panel) 50%)`;
     document.body.style.background = 'transparent';
     return () => {
       if (meta && lama.meta) meta.setAttribute('content', lama.meta);
@@ -371,7 +371,7 @@ function useWarnaBarStatus(warna) {
 }
 
 function Masuk({ error, onMasuk }) {
-  useWarnaBarStatus('#1D4ED8');
+  useWarnaBarStatus('#09090A');
   const [perluSetup, setPerluSetup] = useState(null);
   const [isi, setIsi] = useState({ username: '', password: '', nama: '', kunciSetup: '' });
   const [lihat, setLihat] = useState(false);
@@ -412,6 +412,7 @@ function Masuk({ error, onMasuk }) {
   return (
     <div className="mk">
       <section className="mk-hero" aria-hidden="true">
+        <img className="mk-latar-logo" src="/logo-konsulin.png" alt="" />
         <span className="mk-logo">
           <img src="/logo-konsulin.png" alt="" />
         </span>

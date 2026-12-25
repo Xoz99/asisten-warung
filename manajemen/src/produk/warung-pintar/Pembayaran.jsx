@@ -32,14 +32,9 @@ export default function Pembayaran({ api }) {
 
   return (
     <>
-      <header className="adm-kepala">
-        <div>
-          <h2 className="adm-judul-tab">Pembayaran</h2>
-          <p className="adm-sub">Semua transaksi langganan. Order ID-nya sama persis kayak di dashboard Midtrans.</p>
-        </div>
-      </header>
+      <p className="adm-sub adm-pengantar">Semua transaksi langganan. Order ID-nya sama persis kayak di dashboard Midtrans.</p>
 
-      <div className="adm-angka">
+      <div className="adm-lajur">
         {['settlement', 'pending', 'gagal', 'kedaluwarsa'].map((s) => (
           <button key={s} className={'adm-kartu adm-angka-item adm-saring' + (status === s ? ' on' : '')} onClick={() => setStatus((x) => (x === s ? '' : s))}>
             <span className="adm-redup">{NAMA_STATUS[s]}</span>

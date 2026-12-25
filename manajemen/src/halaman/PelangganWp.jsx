@@ -30,7 +30,7 @@ export default function PelangganWp({ api }) {
 
   return (
     <>
-      <div className="adm-angka" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))' }}>
+      <div className="adm-lajur">
         {Object.entries(TAHAP).map(([id, t]) => (
           <button key={id} className={'adm-kartu adm-angka-item adm-saring' + (tahap === id ? ' on' : '')} onClick={() => setTahap((x) => (x === id ? '' : id))} aria-pressed={tahap === id}>
             <span className={`adm-chip ${t.warna}`} style={{ alignSelf: 'flex-start' }}>
@@ -42,7 +42,7 @@ export default function PelangganWp({ api }) {
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 16 }}>
+      <div className="adm-alat">
         <form
           className="adm-cari"
           style={{ margin: 0, flex: 1 }}
@@ -209,13 +209,13 @@ function LaciPelanggan({ api, id, daftarSales, onTutup, onBerubah }) {
         ) : (
           <>
             <span className={`adm-chip ${TAHAP[d.warung.tahap].warna}`}>{TAHAP[d.warung.tahap].nama}</span>
-            <h3 style={{ fontSize: 24, margin: '8px 0 2px', textTransform: 'uppercase' }}>{d.warung.nama}</h3>
+            <h3 style={{ fontSize: 24, margin: '8px 0 2px', }}>{d.warung.nama}</h3>
             <p className="adm-redup" style={{ margin: 0 }}>
               @{d.warung.username} · {tampilHp(d.warung.no_hp)} · daftar {tgl(d.warung.created_at)}
               {d.warung.plan !== 'permanen' && ` · aktif sampai ${tgl(d.warung.lisensi_berlaku_sampai)}`}
             </p>
 
-            <section className="adm-kartu" style={{ boxShadow: 'none', padding: 12, marginTop: 14, background: aktif?.sales_kode ? 'var(--putih)' : 'var(--kertas)' }}>
+            <section className="adm-kartu" style={{ padding: 12, marginTop: 14, background: aktif?.sales_kode ? 'var(--panel)' : 'var(--panel-2)' }}>
               <span className="adm-label" style={{ fontSize: 10 }}>
                 Pemilik sekarang
               </span>
@@ -251,7 +251,7 @@ function LaciPelanggan({ api, id, daftarSales, onTutup, onBerubah }) {
                     </div>
                     {p.status === 'settlement' ? (
                       <div className="adm-redup" style={{ marginTop: 4 }}>
-                        Lunas {waktu(p.lunas_pada)} · pemilik saat bayar: <b style={{ color: 'var(--tinta)' }}>{p.pemilik_nama ? `${p.pemilik_nama} (${p.pemilik_kode})` : 'House account'}</b>
+                        Lunas {waktu(p.lunas_pada)} · pemilik saat bayar: <b style={{ color: 'var(--teks)' }}>{p.pemilik_nama ? `${p.pemilik_nama} (${p.pemilik_kode})` : 'House account'}</b>
                       </div>
                     ) : (
                       <div className="adm-redup" style={{ marginTop: 4 }}>
@@ -269,7 +269,7 @@ function LaciPelanggan({ api, id, daftarSales, onTutup, onBerubah }) {
             </h4>
             <div className="adm-riwayat">
               {d.kepemilikan.map((k) => (
-                <div key={k.id} className="adm-riwayat-item" style={!k.valid_to ? { background: '#FEF9C3' } : undefined}>
+                <div key={k.id} className="adm-riwayat-item" style={!k.valid_to ? { background: 'var(--kuning-l)' } : undefined}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
                     <b>{k.sales_nama ? `${k.sales_nama} (${k.sales_kode})` : 'House account'}</b>
                     {!k.valid_to && <span className="adm-chip hijau">Sekarang</span>}
@@ -283,7 +283,7 @@ function LaciPelanggan({ api, id, daftarSales, onTutup, onBerubah }) {
               ))}
             </div>
 
-            <form className="adm-kartu" style={{ boxShadow: 'none', padding: 12, marginTop: 16 }} onSubmit={pindah}>
+            <form className="adm-kartu" style={{ padding: 12, marginTop: 16 }} onSubmit={pindah}>
               <h4 className="adm-label" style={{ fontSize: 11, margin: 0 }}>
                 Pindah pemilik
               </h4>
@@ -330,7 +330,7 @@ function Atribusi({ a }) {
     );
   }
   return (
-    <div className="adm-kartu" style={{ boxShadow: 'none', padding: 12 }}>
+    <div className="adm-kartu" style={{ padding: 12 }}>
       <div>
         <span className={`adm-chip ${SUMBER[a.sumber].warna}`}>{SUMBER[a.sumber].nama}</span>{' '}
         {a.sumber === 'mandiri' ? 'Tanpa link & tanpa kode, jadi house account (D-43).' : <>Jatuh ke <b>{a.sales_nama ? `${a.sales_nama} (${a.sales_kode})` : '-'}</b></>}

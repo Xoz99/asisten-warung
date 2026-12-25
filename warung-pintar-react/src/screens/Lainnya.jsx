@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { Ikon } from '../lib/icons.jsx';
 import { useApp } from '../state/AppContext.jsx';
 import { WARNA, FONTS, UKURAN } from '../lib/data';
 import { escapeHtml, tampilNoHp, rupiah, inisial } from '../lib/format';
@@ -36,128 +35,92 @@ export default function Lainnya() {
     <>
       <div style={{ paddingTop: 14 }}>
         <p className="p-h1">Lainnya</p>
-        <p className="p-sub">Laporan, pengaturan, dan akun</p>
+        <p className="p-sub">
+          {authWarung?.nama || 'Warung'}, yang jaga {S.penjagaAktif || '-'}
+        </p>
       </div>
 
-      <div className="menu">
-        <button className="mrow hi" onClick={() => goTo('s-laporan')}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M4 19V5M4 19h16M8 16V11M12.5 16V7.5M17 16v-4" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Laporan untung rugi</b>
-            <span>Grafik harian &amp; ringkasan minggu ini</span>
-          </span>
-          <span className="ar">›</span>
+      <div className="aksi-utama aksi-lainnya">
+        <button onClick={() => goTo('s-laporan')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 19V5M4 19h16M8 16V11M12.5 16V7.5M17 16v-4" />
+          </svg>
+          Laporan
         </button>
-        <button className="mrow" onClick={() => goTo('s-pelanggan')}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="8" r="3.4" />
-              <path d="M5 19.5c1.4-3.4 4-5 7-5s5.6 1.6 7 5" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Pelanggan</b>
-            <span>Daftar langganan &amp; kasbon</span>
-          </span>
-          <span className="ar">›</span>
+        <button onClick={() => goTo('s-pelanggan')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8" r="3.4" />
+          <path d="M5 19.5c1.4-3.4 4-5 7-5s5.6 1.6 7 5" />
+          </svg>
+          Pelanggan
         </button>
-        <button className="mrow" onClick={() => goTo('s-riwayat')}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M6 4h12v16l-6-3-6 3z" />
-              <path d="M9.5 9h5M9.5 12.5h5" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Riwayat serah terima</b>
-            <span>Catatan tiap giliran jaga</span>
-          </span>
-          <span className="ar">›</span>
+        <button onClick={() => goTo('s-riwayat')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 4h12v16l-6-3-6 3z" />
+          <path d="M9.5 9h5M9.5 12.5h5" />
+          </svg>
+          Riwayat jaga
         </button>
-        <button className="mrow" onClick={() => setSheet('memori')}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M9 18h6M10 21h4" />
-              <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Memori Mang AI</b>
-            <span>Hal yang diinget Mang AI tentang warungmu</span>
-          </span>
-          <span className="ar">›</span>
+        <button onClick={() => setSheet('memori')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 18h6M10 21h4" />
+          <path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3Z" />
+          </svg>
+          Memori AI
         </button>
-        <button className="mrow" onClick={() => setSheet('profil')}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M4 9.3 5 4h14l1 5.3" />
-              <path d="M5 9.8V20h14V9.8" />
-              <path d="M10 20v-5a2 2 0 0 1 4 0v5" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Profil usaha</b>
-            <span>{labelJenisUsaha(profilUsaha?.data) || 'Belum diisi - biar saran Mang AI pas sama usahamu'}</span>
-          </span>
-          <span className="ar">›</span>
+        <button onClick={() => setSheet('profil')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.3 5 4h14l1 5.3" />
+          <path d="M5 9.8V20h14V9.8" />
+          <path d="M10 20v-5a2 2 0 0 1 4 0v5" />
+          </svg>
+          Profil usaha
+          {!labelJenisUsaha(profilUsaha?.data) && <i className="belum" role="img" aria-label="belum diisi" />}
+        </button>
+        <button onClick={() => dispatch({ type: 'KOSONGKAN_PENJAGA' })}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13A1.5 1.5 0 0 1 18.5 20H15" />
+          <path d="M10 8l-4 4 4 4M6 12h9" />
+          </svg>
+          Ganti penjaga
         </button>
       </div>
 
-      <p className="p-sec">Aplikasi</p>
-      <BarisPasangApp />
-      <BarisIzinMedia />
-      <BarisBagikanKatalog />
-
-      <p className="p-sec">Langganan</p>
-      <SectionLangganan />
-
+      <div className="atur">
+      <div className="kelompok">
       <p className="p-sec">Tampilan</p>
-      <div className="seg">
-        <button className={S.tema === 't-mono' ? 'on' : ''} onClick={() => dispatch({ type: 'SET_TEMA', tema: 't-mono' })}>
-          Terang
-        </button>
-        <button className={S.tema === 't-dark' ? 'on' : ''} onClick={() => dispatch({ type: 'SET_TEMA', tema: 't-dark' })}>
-          Gelap
-        </button>
-      </div>
-      <div className="menu" style={{ marginTop: 12 }}>
-        <button className="mrow" onClick={() => setSheet('warna')}>
-          <span className="ic aksen">
-            <svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="8" />
-              <path d="M12 4a8 8 0 0 1 0 16" />
-            </svg>
+      <div className="menu">
+        <div className="mrow nilai">
+          <span className="tx">
+            <b>Tema</b>
           </span>
+          <div className="seg-mini" role="group" aria-label="Tema">
+            <button className={S.tema === 't-mono' ? 'on' : ''} aria-pressed={S.tema === 't-mono'} onClick={() => dispatch({ type: 'SET_TEMA', tema: 't-mono' })}>
+              Terang
+            </button>
+            <button className={S.tema === 't-dark' ? 'on' : ''} aria-pressed={S.tema === 't-dark'} onClick={() => dispatch({ type: 'SET_TEMA', tema: 't-dark' })}>
+              Gelap
+            </button>
+          </div>
+        </div>
+        <button className="mrow nilai" onClick={() => setSheet('warna')}>
           <span className="tx">
             <b>Warna utama</b>
-            <span>{warnaAktif.n}</span>
+            <span>
+              <i className="contoh-warna" style={{ background: S.warna }} />
+              {warnaAktif.n}
+            </span>
           </span>
-          <span className="ar">
-            <span style={{ display: 'inline-block', width: 26, height: 26, borderRadius: 10, background: S.warna, verticalAlign: 'middle' }} />
-          </span>
+          <span className="ar">›</span>
         </button>
-        <button className="mrow" onClick={() => setSheet('font')}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M5 18 10 6l5 12M6.8 14h6.4M16 18h4" />
-            </svg>
-          </span>
+        <button className="mrow nilai" onClick={() => setSheet('font')}>
           <span className="tx">
             <b>Jenis huruf</b>
             <span>{S.font}</span>
           </span>
           <span className="ar">›</span>
         </button>
-        <button className="mrow" onClick={() => setSheet('ukuran')}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M6 7h12M6 12h8M6 17h5" />
-            </svg>
-          </span>
+        <button className="mrow nilai" onClick={() => setSheet('ukuran')}>
           <span className="tx">
             <b>Ukuran teks</b>
             <span>{ukuranAktif.n}</span>
@@ -166,28 +129,18 @@ export default function Lainnya() {
         </button>
       </div>
 
+      </div>
+      <div className="kelompok">
       <p className="p-sec">Akun &amp; keamanan</p>
       <div className="menu">
-        <button className="mrow" disabled style={{ cursor: 'default' }}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <rect x="3.5" y="6" width="17" height="12" rx="3" />
-              <path d="M4.5 8.5 12 13l7.5-4.5" />
-            </svg>
-          </span>
+        <div className="mrow nilai">
           <span className="tx">
-            <b>{authWarung?.nama || 'Warung'}</b>
-            <span>Username: {authWarung?.username}</span>
+            <b>Username</b>
+            <span>{authWarung?.username}</span>
           </span>
-        </button>
+        </div>
         {akunDemo ? (
-          <div className="mrow" style={{ cursor: 'default' }}>
-            <span className="ic aksen">
-              <svg viewBox="0 0 24 24">
-                <rect x="4.5" y="10.5" width="15" height="9.5" rx="3" />
-                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-              </svg>
-            </span>
+          <div className="mrow">
             <span className="tx">
               <b>Akun demo</b>
               <span>Kata sandi, nomor HP &amp; PIN dikunci admin</span>
@@ -195,91 +148,69 @@ export default function Lainnya() {
           </div>
         ) : (
           <>
-          <button className="mrow" onClick={() => setSheet('nohp')}>
-            <span className={authWarung?.noHp ? 'ic' : 'ic aksen'}>
-              <svg viewBox="0 0 24 24">
-                <rect x="7" y="3" width="10" height="18" rx="2.5" />
-                <path d="M11 18.5h2" />
-              </svg>
-            </span>
-            <span className="tx">
-              <b>Nomor HP pemulihan</b>
-              {/* Akun yang dibikin sebelum fitur ini ada nomornya masih kosong - dikasih peringatan
-                  jelas, bukan cuma strip, karena tanpa nomor mereka nggak punya jalan pulih sama
-                  sekali kalau lupa sandi (nggak ada CS yang bisa reset manual). */}
-              <span style={authWarung?.noHp ? undefined : { color: '#e5484d' }}>
-                {authWarung?.noHp ? tampilNoHp(authWarung.noHp) : 'Belum diisi - isi sekarang biar bisa pulih kalau lupa sandi'}
+            {/* Akun lama yang nomornya masih kosong dikasih peringatan jelas: tanpa nomor mereka nggak punya
+                jalan pulih sama sekali kalau lupa sandi. */}
+            <button className={'mrow' + (authWarung?.noHp ? ' nilai' : '')} onClick={() => setSheet('nohp')}>
+              <span className="tx">
+                <b>Nomor HP pemulihan</b>
+                <span className={authWarung?.noHp ? undefined : 'awas'}>
+                  {authWarung?.noHp ? tampilNoHp(authWarung.noHp) : 'Belum diisi - isi sekarang biar bisa pulih kalau lupa sandi'}
+                </span>
               </span>
-            </span>
-            <span className="ar">›</span>
-          </button>
-          <button className="mrow" onClick={() => setSheet('pass')}>
-            <span className="ic">
-              <svg viewBox="0 0 24 24">
-                <rect x="4.5" y="10.5" width="15" height="9.5" rx="3" />
-                <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
-              </svg>
-            </span>
-            <span className="tx">
-              <b>Ganti kata sandi</b>
-              <span>Terakhir diubah 2 bulan lalu</span>
-            </span>
-            <span className="ar">›</span>
-          </button>
-          <button className="mrow" onClick={() => setSheet('pin')}>
-            <span className="ic">
-              <svg viewBox="0 0 24 24">
-                <rect x="4" y="4" width="16" height="16" rx="4" />
-                <circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none" />
-                <circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none" />
-                <circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none" />
-                <circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none" />
-              </svg>
-            </span>
-            <span className="tx">
-              <b>Ganti PIN</b>
-              <span>PIN 4 angka untuk buka data modal</span>
-            </span>
-            <span className="ar">›</span>
-          </button>
+              <span className="ar">›</span>
+            </button>
+            <button className="mrow nilai" onClick={() => setSheet('pass')}>
+              <span className="tx">
+                <b>Ganti kata sandi</b>
+              </span>
+              <span className="ar">›</span>
+            </button>
+            <button className="mrow nilai" onClick={() => setSheet('pin')}>
+              <span className="tx">
+                <b>Ganti PIN</b>
+                <span>Buat buka data modal</span>
+              </span>
+              <span className="ar">›</span>
+            </button>
           </>
         )}
-        <button className="mrow" onClick={() => dispatch({ type: 'KOSONGKAN_PENJAGA' })}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M15 4h3.5A1.5 1.5 0 0 1 20 5.5v13A1.5 1.5 0 0 1 18.5 20H15" />
-              <path d="M10 8l-4 4 4 4M6 12h9" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Ganti penjaga</b>
-            <span>Sedang jaga: {S.penjagaAktif || '-'}</span>
-          </span>
-          <span className="ar">›</span>
-        </button>
-        <button className="mrow" onClick={() => setYakinKeluar(true)}>
-          <span className="ic">
-            <svg viewBox="0 0 24 24">
-              <path d="M9 4H6.5A2.5 2.5 0 0 0 4 6.5v11A2.5 2.5 0 0 0 6.5 20H9" />
-              <path d="M15 15.5 19.5 11 15 6.5M19.5 11h-11" />
-            </svg>
-          </span>
-          <span className="tx">
-            <b>Keluar akun</b>
-            <span>Keluar dari akun warung di HP ini</span>
-          </span>
-          <span className="ar">›</span>
-        </button>
       </div>
 
+      </div>
+      <div className="kelompok">
+      <p className="p-sec">Aplikasi</p>
+      <BarisPasangApp />
+      <BarisIzinMedia />
+      <BarisBagikanKatalog />
+
+      </div>
+      <div className="kelompok">
+      <p className="p-sec">Langganan</p>
+      <SectionLangganan />
+
+      </div>
+      <div className="kelompok">
       <p className="p-sec">Bantuan Konsulin</p>
-      <div className="linkrow">
-        <a href="https://www.konsulin.com" target="_blank" rel="noopener noreferrer">
-          <Ikon nama="web" /> Website Konsulin
+      <div className="menu">
+        <a className="mrow nilai" href="https://www.konsulin.com" target="_blank" rel="noopener noreferrer">
+          <span className="tx">
+            <b>Website</b>
+            <span>konsulin.com</span>
+          </span>
+          <span className="ar">›</span>
         </a>
-        <a href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
-          <Ikon nama="chat" /> WhatsApp Konsulin
+        <a className="mrow nilai" href="https://wa.me/6281234567890" target="_blank" rel="noopener noreferrer">
+          <span className="tx">
+            <b>WhatsApp</b>
+          </span>
+          <span className="ar">›</span>
         </a>
+      </div>
+
+      </div>
+      <button className="keluar-akun" onClick={() => setYakinKeluar(true)}>
+        Keluar akun
+      </button>
       </div>
 
       {sheet === 'warna' && <SheetWarna onClose={() => setSheet(null)} />}

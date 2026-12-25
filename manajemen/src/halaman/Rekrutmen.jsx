@@ -53,7 +53,7 @@ export default function Rekrutmen({ api, tab }) {
   return (
     <>
       <header className="adm-kepala">
-        <h1 className="sr-only">Rekrutmen</h1>
+        <h1 className="db-judul">Rekrutmen</h1>
         <div className="adm-tombol" style={{ marginTop: 0 }}>
           <button
             className="btn"
@@ -67,33 +67,6 @@ export default function Rekrutmen({ api, tab }) {
         </div>
       </header>
 
-      <section className="adm-dashboard-atas" aria-label="Ringkasan rekrutmen">
-        <div className="adm-kartu adm-stat fokus">
-          <span className="adm-label">Kandidat dalam proses</span>
-          <span className="nilai p-num">{r ? r.aktif : '…'}</span>
-          <span className="adm-redup">{r ? `${r.mingguIni} lamaran masuk 7 hari terakhir` : ''}</span>
-        </div>
-        <div className="adm-kartu adm-stat" style={r?.perluFollowup ? { background: 'var(--kuning)' } : undefined}>
-          <span className="adm-label">Perlu di-follow-up</span>
-          <span className="nilai p-num">{r ? r.perluFollowup : '…'}</span>
-          <span className="adm-redup" style={r?.perluFollowup ? { color: 'var(--tinta)' } : undefined}>
-            Nggak disentuh lebih dari 2 hari
-          </span>
-        </div>
-        <div className="adm-kartu adm-stat">
-          <span className="adm-label">Interview terdekat</span>
-          <span className="nilai" style={{ fontSize: 22 }}>
-            {r?.jadwalTerdekat ? waktu(r.jadwalTerdekat.jadwal) : r ? 'Belum ada' : '…'}
-          </span>
-          <span className="adm-redup">{r?.jadwalTerdekat ? `${r.jadwalTerdekat.nama} · ${r.jadwalTerdekat.pewawancara}` : 'Jadwalkan dari panel kandidat'}</span>
-        </div>
-        <div className="adm-kartu adm-stat">
-          <span className="adm-label">Sales Partner diangkat</span>
-          <span className="nilai p-num">{r ? r.jumlahHired : '…'}</span>
-          <span className="adm-redup">{r?.rataHariHired != null ? `Rata-rata ${r.rataHariHired} hari dari lamaran` : 'Belum ada yang diangkat'}</span>
-        </div>
-      </section>
-
       <Tabs daftar={TABS} aktif={aktif} href={(id) => `#/rekrutmen/${id}`} />
       {pesan && (
         <p className="adm-ok" role="status">
@@ -101,6 +74,34 @@ export default function Rekrutmen({ api, tab }) {
         </p>
       )}
 
+      {aktif === 'papan' && (
+        <section className="adm-lajur" aria-label="Ringkasan rekrutmen">
+          <div className="adm-kartu adm-stat fokus">
+            <span className="adm-label">Kandidat dalam proses</span>
+            <span className="nilai p-num">{r ? r.aktif : '…'}</span>
+            <span className="adm-redup">{r ? `${r.mingguIni} lamaran masuk 7 hari terakhir` : ''}</span>
+          </div>
+          <div className={'adm-kartu adm-stat' + (r?.perluFollowup ? ' perlu' : '')}>
+            <span className="adm-label">Perlu di-follow-up</span>
+            <span className="nilai p-num">{r ? r.perluFollowup : '…'}</span>
+            <span className="adm-redup">
+              Nggak disentuh lebih dari 2 hari
+            </span>
+          </div>
+          <div className="adm-kartu adm-stat">
+            <span className="adm-label">Interview terdekat</span>
+            <span className="nilai">
+              {r?.jadwalTerdekat ? waktu(r.jadwalTerdekat.jadwal) : r ? 'Belum ada' : '…'}
+            </span>
+            <span className="adm-redup">{r?.jadwalTerdekat ? `${r.jadwalTerdekat.nama} · ${r.jadwalTerdekat.pewawancara}` : 'Jadwalkan dari panel kandidat'}</span>
+          </div>
+          <div className="adm-kartu adm-stat">
+            <span className="adm-label">Sales Partner diangkat</span>
+            <span className="nilai p-num">{r ? r.jumlahHired : '…'}</span>
+            <span className="adm-redup">{r?.rataHariHired != null ? `Rata-rata ${r.rataHariHired} hari dari lamaran` : 'Belum ada yang diangkat'}</span>
+          </div>
+        </section>
+      )}
       {aktif === 'papan' && <Board api={api} versi={versi} onBuka={setDipilih} setPesan={setPesan} onUrutan={setUrutan} />}
       {aktif === 'jadwal' && <Ketersediaan api={api} versi={versi} onBuka={setDipilih} />}
       {aktif === 'kuis' && <KuisMateri api={api} />}
@@ -135,7 +136,6 @@ const GRUP_JAWABAN = [
 const DIKELOMPOKKAN = new Set([...GRUP_JAWABAN.flatMap(([, k]) => k), 'alasan', 'setujuData', 'setujuWa']);
 const ukuranFile = (n) => (n < 1024 ? `${n} B` : `${Math.round(n / 1024)} KB`);
 export function DataLamaran({ jawaban, label, dokumen, onError }) {
-  if (!jawaban && !dokumen?.length) return null;
   const j = jawaban || {};
   const ada = (k) => j[k] !== undefined && j[k] !== '' && j[k] !== null && !(Array.isArray(j[k]) && !j[k].length);
   const nilai = (k) => {
@@ -148,6 +148,9 @@ export function DataLamaran({ jawaban, label, dokumen, onError }) {
   };
   const namaIsian = (k) => (k === 'tanggalLahir' ? 'Tanggal lahir' : k === 'hpAndroid' ? 'HP Android' : label?.[k] || k);
   const grup = [...GRUP_JAWABAN, ['Lainnya', Object.keys(j).filter((k) => !DIKELOMPOKKAN.has(k))]].map(([judul, k]) => [judul, k.filter(ada)]).filter(([, k]) => k.length);
+  if (!grup.length && !ada('alasan') && !dokumen?.length) {
+    return <p className="adm-redup" style={{ margin: '12px 0 0' }}>Belum ada data lamaran.</p>;
+  }
   const buka = (x) => bukaFile(`/rekrutmen/dokumen/${x.id}`).catch((e) => onError(e.message));
   const foto = dokumen?.filter((x) => x.jenis === 'foto').at(-1);
   const lain = dokumen?.filter((x) => x !== foto) || [];
@@ -200,7 +203,7 @@ export function DataLamaran({ jawaban, label, dokumen, onError }) {
 
 export function FollowUp({ l, hari, kirim }) {
   return (
-    <div className="adm-kartu" style={{ boxShadow: 'none', padding: 12, marginTop: 14 }}>
+    <div className="adm-kartu" style={{ padding: 12, marginTop: 14 }}>
       <h4 className="adm-label" style={{ fontSize: 11, margin: '0 0 6px' }}>
         Follow-up (dilakukan di luar sistem)
       </h4>
@@ -493,7 +496,7 @@ function KartuKampanye({ api, k, titik, biaya, kanal, linkDaftar, onBerubah, set
       {titik.length === 0 ? (
         <p className="adm-redup">Belum ada titik sebar. Tambah di bawah.</p>
       ) : (
-        <div className="adm-gulir" style={{ boxShadow: 'none', margin: '0 -18px', borderWidth: '3px 0' }}>
+        <div className="adm-gulir" style={{ margin: '0 -18px', borderWidth: '1px 0' }}>
           <table className="adm-tabel">
             <thead>
               <tr>
