@@ -1562,7 +1562,7 @@ b,strong{font-weight:600}
 .adm-akun{border:0;background:var(--panel);border-radius:12px}
 .adm-akun b{font-weight:500}
 .adm-utama{background:var(--isi);border-radius:18px;margin:8px 8px 8px 0}
-.adm-isi{max-width:1360px;margin:0 auto;padding:26px 28px 56px}
+.adm-isi{max-width:1760px;margin:0 auto;padding:26px 28px 56px}
 .adm-topbar{background:var(--latar)}
 .adm-bel,.adm-menu-tombol{border:0;background:var(--panel-2);border-radius:var(--r-k)}
 .adm-crumb{font-size:13px}
@@ -1783,7 +1783,7 @@ a.adm-stat:hover{background:var(--panel-2)}
 .db-judul{margin:0 0 18px}
 .adm-dashboard-atas{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:12px}
 .db-baris{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
-.db-baris.rata{grid-template-columns:repeat(2,minmax(0,1fr))}
+.db-baris.rata{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .db-angka{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
 .db-besar{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
 .db-ubah{font-size:13px;color:var(--redup)}
