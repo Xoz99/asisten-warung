@@ -1896,6 +1896,8 @@ function Komunitas() {
           nggak perlu daftar sebagai screen `s-*` terpisah di PhoneShell. */}
       {!postDetail && !profilBuka && (
       <div className="komunitas-feed">
+      {/* HP: pembungkus ini nggak ada wujudnya. Layar lebar: jadi kolom samping yang nempel. */}
+      <div className="kom-samping">
       <div className="kom-atas">
       <div className="kom-cari">
         <svg viewBox="0 0 24 24">
@@ -1946,6 +1948,7 @@ function Komunitas() {
           ))}
         </div>
       )}
+      </div>
 
       {sedangCari && (
         <div className="kom-hasil">

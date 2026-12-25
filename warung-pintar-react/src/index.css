@@ -1407,7 +1407,7 @@ body{background:#E9E9E6}
 .phone .grid3.cepat .chip .emo.picon svg{width:19px;height:19px}
 .phone .grid3.cepat .chip.flash{background:var(--aksen);color:var(--aksen-fg)}
 .phone .aksi-bayar{gap:8px;margin-top:16px}
-@media (max-width:859.98px){.phone .aksi-bayar.nempel{position:sticky;bottom:calc(84px + var(--aman-bawah));z-index:6;padding:6px;border-radius:22px;background:var(--surface);box-shadow:0 10px 24px -14px rgba(0,0,0,.4)}}
+@media (max-width:859.98px){.phone .aksi-bayar.nempel{position:sticky;bottom:calc(var(--ruang-nav) + var(--aman-bawah));z-index:6;padding:6px;border-radius:22px;background:var(--surface);box-shadow:0 10px 24px -14px rgba(0,0,0,.4)}}
 
 /* ---- Laporan ---- */
 .phone .hero-card .big{font-size:min(36px,10vw)!important}
@@ -1773,7 +1773,7 @@ button.foto-plg{cursor:pointer}
 .kepala-tanya{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;padding:14px 0 12px}
 .kepala-tanya .seg-mini{background:color-mix(in oklab,var(--ink) 7%,var(--bg))}
 .kepala-tanya .seg-mini button{padding:0 13px;white-space:nowrap}
-.phone .chat-page--ai{padding:20px 16px calc(84px + var(--aman-bawah))}
+.phone .chat-page--ai{padding:20px 16px calc(var(--ruang-nav) + var(--aman-bawah))}
 .phone .screen.on:has(.chat-page:not(.chat-page--ai)){padding-top:20px}
 .phone .screen.on:has(.chat-page--ai){padding:0}
 
@@ -1848,7 +1848,7 @@ button.foto-plg{cursor:pointer}
 .phone .kom-saya .bulat{width:46px;height:46px;border-radius:14px;background:var(--surface)}
 .phone .kom-ajak{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;margin-top:8px;padding:0 12px;border:0;border-radius:18px;background:var(--surface);color:var(--abu);font:inherit;font-size:14px;font-weight:400!important;text-align:left;cursor:pointer}
 .kom-ajak .bulat{width:36px;height:36px;border-radius:50%;flex:none;font-size:12px}
-.phone .komunitas-feed>.tabs{margin-top:12px}
+.phone .kom-samping>.tabs{margin-top:12px}
 .phone .posts{gap:0;margin-top:12px;border-radius:18px;background:var(--surface);overflow:hidden}
 .phone .posts:empty{display:none}
 .phone .post{padding:16px 16px 8px;border:0;border-radius:0;box-shadow:none;background:none}
@@ -1926,8 +1926,8 @@ button.foto-plg{cursor:pointer}
 
 /* ---- halaman diskusi: pertanyaan & jawabannya satu alur, kolom jawab nempel di bawah ---- */
 .phone .chat-page:has(.diskusi) .kepala-tanya{display:none}
-.phone .screen.on:has(.diskusi){padding-bottom:calc(84px + var(--aman-bawah))}
-.diskusi{display:flex;flex-direction:column;min-height:calc(100dvh - 104px - var(--aman-bawah))}
+.phone .screen.on:has(.diskusi){padding-bottom:calc(var(--ruang-nav) + var(--aman-bawah))}
+.diskusi{display:flex;flex-direction:column;min-height:calc(100dvh - 20px - var(--ruang-nav) - var(--aman-bawah))}
 .phone .diskusi-post{border-radius:18px 18px 0 0;padding-bottom:6px}
 .phone .diskusi-post .post-q{font-size:16px}
 .phone .diskusi-aksi{margin-top:8px;padding-top:0;border:0;gap:4px}
@@ -1950,8 +1950,8 @@ button.foto-plg{cursor:pointer}
 .phone .jawaban .kom-input{background:var(--bg)}
 .phone .kom-input button:disabled{background:var(--bg);color:var(--abu);opacity:1}
 .phone .jawaban .kom-input button:disabled{background:none}
-.phone .kom-form-bawah{position:sticky;bottom:calc(84px + var(--aman-bawah));z-index:2;margin:auto 0 0;padding-top:8px;background:var(--bg)}
-.kom-form-bawah::after{content:"";position:absolute;top:100%;left:0;right:0;height:calc(84px + var(--aman-bawah));background:var(--bg)}
+.phone .kom-form-bawah{position:sticky;bottom:calc(var(--ruang-nav) + var(--aman-bawah));z-index:2;margin:auto 0 0;padding-top:8px;background:var(--bg)}
+.kom-form-bawah::after{content:"";position:absolute;top:100%;left:0;right:0;height:calc(var(--ruang-nav) + var(--aman-bawah));background:var(--bg)}
 @media (min-width:860px){
   .phone .screen.on:has(.diskusi){padding-bottom:20px}
   .diskusi{min-height:calc(100dvh - 38px)}
@@ -1967,4 +1967,55 @@ button.foto-plg{cursor:pointer}
   .phone :is(.daftar-stok,.daftar-plg){grid-template-columns:repeat(3,minmax(0,1fr))}
   .phone .daftar-stok .stok-baris:nth-child(3){border-top:0}
   .phone .atur{columns:3}
+}
+
+/* menu bawah HP: ikon & tulisan lebih gede. --ruang-nav = tinggi menu + jaraknya, dipakai semua yang nempel di atasnya. */
+:root{--ruang-nav:96px}
+@media (max-width:639.98px){
+  .phone .nav{height:66px;bottom:calc(14px + var(--aman-bawah))}
+  .phone .dok{padding:0 6px;border-radius:33px}
+  .phone .nav .nb{width:48px;height:52px;font-size:13px}
+  .phone .nav .nb.on{width:116px;padding:0 10px}
+  .phone .nav .nb svg{width:24px;height:24px}
+  .phone .nav .fab,.phone .nav .fab:active{width:66px;border-radius:22px;font-size:11.5px;gap:2px}
+  .phone .nav .fab svg{width:24px;height:24px}
+}
+@media (max-width:379.98px){
+  .phone .nav{left:12px;right:12px}
+  .phone .nav .nb{width:42px}
+  .phone .nav .nb.on{width:106px;padding:0 6px}
+}
+@media (max-width:339.98px){
+  .phone .nav{left:8px;right:8px;gap:6px}
+  .phone .nav .nb{width:38px}
+  .phone .nav .nb.on{width:98px}
+  .phone .nav .fab,.phone .nav .fab:active{width:60px}
+}
+
+/* Zoom nggak sengaja di HP. iPhone nge-zoom sendiri kalau huruf di kolom isian kurang dari 16px & nggak balik lagi. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation}
+@media (pointer:coarse){
+  input:not([type=checkbox],[type=radio],[type=range],[type=file]),textarea,select{font-size:16px!important}
+}
+/* Kepasang sebagai aplikasi: cubit-zoom dimatiin (di browser tetap bisa). Ukuran huruf ada di Lainnya > Ukuran teks. */
+@media (display-mode:standalone),(display-mode:fullscreen){html,body,.phone{touch-action:pan-x pan-y}}
+
+/* Tanya di layar lebar */
+.kom-samping{display:contents}
+@media (min-width:1100px){
+  .phone .chat-page{max-width:none}
+  .phone .chat-page--ai>:is(.chat-log,.chat-tail){width:100%;max-width:900px;margin-inline:auto}
+  .phone .chat-page>.diskusi{max-width:900px;margin-inline:auto}
+  .komunitas-feed{display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto auto 1fr;column-gap:20px;align-items:start}
+  .komunitas-feed>*{grid-column:1}
+  .komunitas-feed>.kom-samping{display:block;grid-column:2;grid-row:1/4;position:sticky;top:0}
+  .phone .kom-samping>.tabs{flex-wrap:wrap;overflow:visible;margin-inline:0;padding-inline:0}
+  .phone .komunitas-feed>.posts{margin-top:0}
+}
+@media (min-width:1500px){
+  .phone .posts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;background:none;border-radius:0;overflow:visible}
+  .phone .posts:empty{display:none}
+  .phone .posts .post,.phone .posts .post+.post{display:flex;flex-direction:column;border:0;border-radius:18px;background:var(--surface)}
+  .phone .posts .post-meta{margin-top:auto}
+  .phone .posts .post-foto{max-height:300px}
 }
