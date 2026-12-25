@@ -1959,3 +1959,12 @@ button.foto-plg{cursor:pointer}
   .kom-form-bawah::after{height:20px}
 }
 .phone .kom-membalas{margin:0}.phone .kom-membalas button{min-height:40px;padding:0 8px;font-weight:500}
+
+/* monitor besar: isi ikut melebar, daftarnya nambah kolom */
+@media (min-width:1500px){
+  .phone .screen{max-width:1600px}
+  .dua-kolom,.kasir{column-gap:20px}
+  .phone :is(.daftar-stok,.daftar-plg){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .phone .daftar-stok .stok-baris:nth-child(3){border-top:0}
+  .phone .atur{columns:3}
+}
